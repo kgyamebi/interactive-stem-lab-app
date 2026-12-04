@@ -6,7 +6,88 @@
     var StemLab = window.StemLab = window.StemLab || {};
 
     StemLab.registerLab = function (definition) {
+        var boot = definition.boot;
+        definition.boot = function () {
+            boot();
+            StemLab.openSavedPreset(definition);
+            StemLab.applySetup(definition);
+        };
         labs[definition.id] = definition;
+    };
+
+    StemLab.bindKeys = function (actions) {
+        document.addEventListener("keydown", function (event) {
+            if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) {
+                return;
+            }
+            var tour = document.querySelector(".tour");
+            if (tour && !tour.hidden) {
+                return;
+            }
+            var active = document.activeElement;
+            var tag = active ? active.tagName : "";
+            var range = tag === "INPUT" && active.type === "range";
+            if (tag === "TEXTAREA" || tag === "SELECT" || (active && active.isContentEditable)) {
+                return;
+            }
+            if (tag === "INPUT" && !range) {
+                return;
+            }
+            if (tag === "BUTTON") {
+                return;
+            }
+            var action = actions[event.key] || actions[String(event.key).toLowerCase()];
+            if (!action || (range && event.key !== " " && event.key.toLowerCase() !== "r")) {
+                return;
+            }
+            event.preventDefault();
+            action();
+        });
+    };
+
+    StemLab.openSavedPreset = function (lab) {
+        var raw = null;
+        try {
+            raw = sessionStorage.getItem("stem-open-preset");
+        } catch (error) {
+            return;
+        }
+        if (!raw) {
+            return;
+        }
+        sessionStorage.removeItem("stem-open-preset");
+        try {
+            var saved = JSON.parse(raw);
+            if (saved && saved.simulation === lab.id && saved.params && typeof lab.applyParams === "function") {
+                lab.applyParams(saved.params);
+            }
+        } catch (error) {
+            return;
+        }
+    };
+
+    StemLab.applySetup = function (lab) {
+        if (!lab || typeof lab.applyParams !== "function") {
+            return;
+        }
+        if (new URLSearchParams(window.location.search).get("demo") === "1") {
+            return;
+        }
+        var raw = new URLSearchParams(window.location.search).get("setup");
+        if (!raw) {
+            return;
+        }
+        try {
+            lab.applyParams(JSON.parse(raw));
+            StemLab.toast("Setup restored from the link.");
+        } catch (error) {
+            return;
+        }
+    };
+
+    StemLab.currentLab = function () {
+        var id = document.body.dataset.lab || "";
+        return labs[id] || null;
     };
 
     StemLab.toast = function (message) {
@@ -248,6 +329,15 @@
             }
         });
         bindConsent();
+        document.querySelectorAll("[data-open-preset]").forEach(function (link) {
+            link.addEventListener("click", function () {
+                try {
+                    sessionStorage.setItem("stem-open-preset", link.getAttribute("data-open-preset") || "");
+                } catch (error) {
+                    return;
+                }
+            });
+        });
         var id = document.body.dataset.lab;
         if (id && labs[id]) {
             labs[id].boot();

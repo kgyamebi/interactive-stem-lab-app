@@ -32,6 +32,11 @@ check('projectile.time', abs($shot['time'] - 1.4142) < 0.001);
 $flat = Formulas::projectile(0, 20, 9.81);
 check('projectile.flat_range', abs($flat['distance']) < 0.001 && abs($flat['max_height']) < 0.001);
 
+$standard = Formulas::projectile(45, 20, 9.80665);
+check('projectile.standard_g', abs($standard['distance'] - (400 / 9.80665)) < 0.000001);
+$kept = Validator::params('projectile', ['angle' => 45, 'velocity' => 20, 'gravity' => 9.80665]);
+check('projectile.standard_g_kept', $kept['ok'] === true && abs($kept['params']['gravity'] - 9.80665) < 1e-8);
+
 check('rbac.student_cannot_manage', Rbac::allows('student', 'users.manage') === false);
 check('rbac.student_can_log', Rbac::allows('student', 'runs.write') === true);
 check('rbac.admin_can_manage', Rbac::allows('admin', 'users.manage') === true);
@@ -43,6 +48,10 @@ check('validator.password_policy', Validator::password('short') === null && Vali
 check('validator.preset_angle', Validator::params('projectile', ['angle' => 200, 'velocity' => 20, 'gravity' => 9.81])['ok'] === false);
 check('validator.preset_ok', Validator::params('projectile', ['angle' => 45, 'velocity' => 20, 'gravity' => 9.81])['ok'] === true);
 check('validator.sort_algorithm', Validator::params('sort', ['algorithm' => 'merge', 'size' => 10, 'speed' => 20])['ok'] === false);
+$sortKept = Validator::params('sort', ['algorithm' => 'quick', 'size' => 5, 'speed' => 10, 'values' => [4, 9, 2, 8, 1]]);
+check('validator.sort_values', $sortKept['ok'] === true && $sortKept['params']['values'] === [4, 9, 2, 8, 1]);
+$searchKept = Validator::params('search', ['algorithm' => 'linear', 'size' => 5, 'speed' => 10, 'target' => 3, 'shuffled' => true, 'values' => [9, 2, 7, 1, 4]]);
+check('validator.search_row', $searchKept['ok'] === true && $searchKept['params']['shuffled'] === true && $searchKept['params']['values'] === [9, 2, 7, 1, 4]);
 
 check('redirect.blocks_protocol_relative', safe_path('//evil.example') === '/dashboard.php');
 check('redirect.allows_lab', safe_path('/simulations/orbital.php') === '/simulations/orbital.php');

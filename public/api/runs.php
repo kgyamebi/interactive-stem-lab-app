@@ -19,16 +19,29 @@ if (!Auth::check()) {
 $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 
 if ($method === 'GET') {
+    $share = static function (array $row, bool $member): array {
+        $item = [
+            'simulation' => (string) ($row['simulation'] ?? ''),
+            'created_at' => (string) ($row['created_at'] ?? ''),
+            'results' => is_array($row['results'] ?? null) ? $row['results'] : [],
+        ];
+        if ($member) {
+            $item['member'] = (string) ($row['display_name'] ?? '');
+        }
+        return $item;
+    };
     if ((string) ($_GET['scope'] ?? '') === 'all') {
         Rbac::require('runs.read_all');
-        json_response(['runs' => RunRepository::recentAll()]);
+        $runs = array_map(static fn (array $row): array => $share($row, true), RunRepository::recentAll());
+        json_response(['runs' => $runs]);
     }
     Rbac::require('runs.read_own');
-    json_response(['runs' => RunRepository::forUser((int) Auth::id())]);
+    $runs = array_map(static fn (array $row): array => $share($row, false), RunRepository::forUser((int) Auth::id()));
+    json_response(['runs' => $runs]);
 }
 
 if ($method !== 'POST') {
-    json_error('method', 'Use GET or POST for runs.', 405);
+    json_error('rejected', 'That request could not be processed.', 405);
 }
 
 Csrf::requireValid();
@@ -47,5 +60,5 @@ $meta = Validator::meta($simulation, is_array($body['meta'] ?? null) ? $body['me
 $results = $simulation === 'projectile'
     ? Formulas::projectile((float) $params['angle'], (float) $params['velocity'], (float) $params['gravity'])
     : $meta;
-$id = RunRepository::create((int) Auth::id(), $simulation, $params, $results);
-json_response(['run' => ['id' => $id, 'simulation' => $simulation, 'params' => $params, 'results' => $results]], 201);
+RunRepository::create((int) Auth::id(), $simulation, $params, $results);
+json_response(['run' => ['results' => $results]], 201);

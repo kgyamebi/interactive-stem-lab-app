@@ -11,6 +11,7 @@
     var colors = [];
     var steps = 0;
     var status = "Ready";
+    var remaining = 0;
     var foundIndex = -1;
     var windowRange = null;
     var token = 0;
@@ -39,12 +40,12 @@
 
     function resetArray(count) {
         sorted = makeSorted(count);
-        values = sorted.slice();
-        colors = values.map(function () { return IDLE; });
         steps = 0;
         status = "Ready";
         foundIndex = -1;
         windowRange = null;
+        displayOrder();
+        colors = values.map(function () { return IDLE; });
         publish();
         draw();
     }
@@ -76,6 +77,9 @@
         document.getElementById("stat-steps").textContent = String(steps);
         document.getElementById("stat-target").textContent = String(target());
         document.getElementById("stat-status").textContent = status;
+        if (window.StemLab.mirrorRanges) {
+            window.StemLab.mirrorRanges();
+        }
     }
 
     function announce() {
@@ -153,7 +157,8 @@
         }
         steps = 0;
         foundIndex = -1;
-        status = "Searching";
+        remaining = values.length;
+        status = searchLabel(false);
         paint(0, values.length - 1, -1, -1);
         var gen = algorithm() === "binary" ? binary(values, target()) : linear(values, target());
         for (;;) {
@@ -173,25 +178,56 @@
             }
             if (step.op === "found") {
                 foundIndex = step.index;
-                status = "Found";
+                status = values[step.index] === target() ? "Found" : "Check failed";
             } else if (step.op === "absent") {
                 foundIndex = -1;
                 status = "Not found";
+            } else {
+                remaining = step.hi >= step.lo ? step.hi - step.lo + 1 : 0;
+                status = searchLabel(false);
             }
             paint(step.lo, step.hi, step.index, foundIndex);
             if (status === "Found" || status === "Not found") {
                 announce();
+                if (window.StemLab.say) {
+                    if (status === "Found") {
+                        window.StemLab.say("Found " + target() + " in " + steps + " checks, out of " + values.length + " cells. A dictionary works like this: open the middle, then throw half away.", true);
+                        window.StemLab.remember("search-found", "Found without reading every cell", "Binary search found " + target() + " in " + steps + " checks out of " + values.length + ".");
+                        window.StemLab.note("Found", target() + " in " + steps + " checks of " + values.length + " cells", {
+                            algorithm: algorithm(),
+                            size: values.length,
+                            steps: steps,
+                            status: status
+                        });
+                    } else {
+                        window.StemLab.say("Not in the row. The search still had to prove every remaining cell was wrong.", true);
+                        window.StemLab.note("Not found", target() + " is absent after " + steps + " checks of " + values.length + " cells.", {
+                            algorithm: algorithm(),
+                            size: values.length,
+                            steps: steps,
+                            status: status
+                        });
+                    }
+                }
                 return;
             }
             if (stepping) {
                 paused = true;
-                status = "Paused";
+                status = searchLabel(true);
                 publish();
                 stepping = false;
             } else {
                 await wait(Math.max(16, 560 - speed() * 5));
             }
         }
+    }
+
+    function searchLabel(pausedNow) {
+        var word = pausedNow ? "Paused" : "Searching";
+        if (remaining <= 0) {
+            return word;
+        }
+        return word + " · " + remaining + " left";
     }
 
     function barAt(offsetX) {
@@ -243,8 +279,11 @@
             });
             document.getElementById("start").addEventListener("click", function () { play(false); });
             document.getElementById("pause").addEventListener("click", function () {
+                if (status === "Found" || status === "Not found" || status === "Ready") {
+                    return;
+                }
                 paused = !paused;
-                status = paused ? "Paused" : "Searching";
+                status = searchLabel(paused);
                 publish();
             });
             document.getElementById("step").addEventListener("click", function () {
@@ -255,29 +294,88 @@
                 stepping = true;
                 paused = false;
             });
+            window.StemLab.bindKeys({
+                " ": function () {
+                    if (status.indexOf("Searching") === 0 || status.indexOf("Paused") === 0) {
+                        document.getElementById("pause").click();
+                        return;
+                    }
+                    document.getElementById("start").click();
+                },
+                ArrowRight: function () { document.getElementById("step").click(); }
+            });
             canvas.addEventListener("click", function (event) {
-                var index = barAt(event.offsetX);
+                var bounds = canvas.getBoundingClientRect();
+                var index = barAt(event.clientX - bounds.left);
                 if (index >= 0) {
                     document.getElementById("target").value = String(values[index]);
                     publish();
                 }
             });
+            function showMe() {
+                document.getElementById("algorithm").value = "binary";
+                document.getElementById("size").value = "21";
+                document.getElementById("speed").value = "42";
+                token += 1;
+                resetArray(21);
+                var goal = sorted[Math.floor(sorted.length / 2)] || sorted[0];
+                document.getElementById("target").value = String(goal);
+                publish();
+                window.StemLab.say("Looking for " + goal + " in a sorted row. Each check throws away half of what is left.", true);
+                play(false);
+            }
+            window.StemLab.armShow(showMe);
             new ResizeObserver(function () { draw(); }).observe(canvas.parentElement);
             resetArray(size());
-            document.getElementById("shuffle-order").disabled = true;
+            var opening = sorted[Math.floor(sorted.length / 2)] || sorted[0];
+            if (opening) {
+                document.getElementById("target").value = String(opening);
+                publish();
+            }
         },
         getParams: function () {
-            return { algorithm: algorithm(), size: size(), speed: speed(), target: target() };
+            return {
+                algorithm: algorithm(),
+                size: size(),
+                speed: speed(),
+                target: target(),
+                shuffled: document.getElementById("shuffle-order").checked,
+                values: values.slice()
+            };
         },
         getMeta: function () {
             return { steps: steps, found: foundIndex >= 0, index: foundIndex };
         },
         applyParams: function (params) {
-            document.getElementById("algorithm").value = params.algorithm || "binary";
+            var choice = params.algorithm === "linear" ? "linear" : "binary";
+            document.getElementById("algorithm").value = choice;
+            var box = document.getElementById("shuffle-order");
+            box.checked = choice === "linear" && !!params.shuffled;
             document.getElementById("size").value = String(params.size || 21);
             document.getElementById("speed").value = String(params.speed || 55);
-            document.getElementById("target").value = String(params.target || 0);
+            if (params.target !== undefined && params.target !== null && params.target !== "") {
+                document.getElementById("target").value = String(params.target);
+            }
             token += 1;
+            var incoming = Array.isArray(params.values) ? params.values.map(Number).filter(function (value) { return Number.isFinite(value); }) : [];
+            if (incoming.length === size()) {
+                sorted = incoming.slice().sort(function (a, b) { return a - b; });
+                values = choice === "binary" || !box.checked ? sorted.slice() : incoming.slice();
+                if (choice === "binary") {
+                    box.checked = false;
+                    box.disabled = true;
+                } else {
+                    box.disabled = false;
+                }
+                colors = values.map(function () { return IDLE; });
+                steps = 0;
+                status = "Ready";
+                foundIndex = -1;
+                windowRange = null;
+                publish();
+                draw();
+                return;
+            }
             resetArray(size());
         }
     });

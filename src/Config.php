@@ -31,6 +31,7 @@ final class Config
         public readonly float $metricsSampleRate,
         public readonly string $sentryDsn,
         public readonly string $securityContact,
+        public readonly string $healthToken,
     ) {
     }
 
@@ -59,6 +60,7 @@ final class Config
             metricsSampleRate: min(1.0, max(0.0, Env::float('METRICS_SAMPLE_RATE', 0.2))),
             sentryDsn: Env::get('SENTRY_DSN'),
             securityContact: Env::get('SECURITY_CONTACT', 'security@stemlab.local'),
+            healthToken: Env::get('HEALTH_TOKEN'),
         );
     }
 

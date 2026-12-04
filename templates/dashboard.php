@@ -1,4 +1,27 @@
-<?php declare(strict_types=1); ?>
+<?php declare(strict_types=1);
+$labById = [];
+foreach ($labs as $item) {
+    $labById[(string) $item['id']] = $item;
+}
+$runLabels = [
+    'time' => 'Time',
+    'height' => 'Height',
+    'max_height' => 'Height',
+    'distance' => 'Distance',
+    'planetCount' => 'Planets',
+    'planet_count' => 'Planets',
+    'comparisons' => 'Comparisons',
+    'swaps' => 'Swaps',
+    'status' => 'Status',
+    'temperature' => 'Temperature',
+    'meanSpeed' => 'Mean speed',
+    'mean_speed' => 'Mean speed',
+    'pressureIndex' => 'Pressure',
+    'pressure_index' => 'Pressure',
+    'steps' => 'Checks',
+    'found' => 'Found',
+];
+?>
 <header class="page-head">
     <p class="eyebrow"><?= e((string) $user['role_name']) ?></p>
     <h1>Hello, <?= e((string) $user['display_name']) ?></h1>
@@ -24,17 +47,30 @@
                     <thead><tr><th>Name</th><th>Lab</th><th>Updated</th><th><span class="sr-only">Actions</span></th></tr></thead>
                     <tbody>
                     <?php foreach ($presets as $preset): ?>
+                        <?php
+                        $sim = (string) $preset['simulation'];
+                        $labItem = $labById[$sim] ?? null;
+                        $openPayload = json_encode(
+                            ['simulation' => $sim, 'params' => $preset['params']],
+                            JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                        ) ?: '';
+                        ?>
                         <tr>
                             <td><?= e((string) $preset['name']) ?></td>
-                            <td><?= e((string) $preset['simulation']) ?></td>
+                            <td><?= e((string) ($labItem['title'] ?? $sim)) ?></td>
                             <td><time datetime="<?= e(iso_time((string) $preset['updated_at'])) ?>"><?= e(iso_time((string) $preset['updated_at'])) ?></time></td>
                             <td>
-                                <form method="post" action="/api/presets.php">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="id" value="<?= e((string) $preset['id']) ?>">
-                                    <button class="linkish" type="submit">Delete</button>
-                                </form>
+                                <div class="row-actions">
+                                    <?php if ($labItem !== null): ?>
+                                        <a class="text-link" href="<?= e((string) $labItem['href']) ?>" data-open-preset="<?= e($openPayload) ?>">Open</a>
+                                    <?php endif; ?>
+                                    <form method="post" action="/api/presets.php">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="id" value="<?= e((string) $preset['id']) ?>">
+                                        <button class="linkish" type="submit">Delete</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -50,10 +86,28 @@
         <?php else: ?>
             <ul class="run-list">
                 <?php foreach ($runs as $run): ?>
+                    <?php
+                    $sim = (string) $run['simulation'];
+                    $bits = [];
+                    foreach ((array) $run['results'] as $key => $value) {
+                        $label = $runLabels[(string) $key] ?? null;
+                        if ($label === null || !is_scalar($value)) {
+                            continue;
+                        }
+                        if (is_bool($value)) {
+                            $shown = $value ? 'yes' : 'no';
+                        } elseif (is_float($value)) {
+                            $shown = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
+                        } else {
+                            $shown = (string) $value;
+                        }
+                        $bits[] = $label . ' ' . $shown;
+                    }
+                    ?>
                     <li>
-                        <strong><?= e((string) $run['simulation']) ?></strong>
+                        <strong><?= e((string) ($labById[$sim]['title'] ?? $sim)) ?></strong>
                         <time datetime="<?= e(iso_time((string) $run['created_at'])) ?>"><?= e(iso_time((string) $run['created_at'])) ?></time>
-                        <span class="hint"><?= e(json_encode($run['results'], JSON_UNESCAPED_SLASHES) ?: '') ?></span>
+                        <span class="hint"><?= e(implode(' · ', $bits)) ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>

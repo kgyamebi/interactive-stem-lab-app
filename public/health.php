@@ -27,14 +27,20 @@ try {
     $cache = 'down';
 }
 
-$status = $database === 'ok' ? 'ok' : 'degraded';
+$ready = $database === 'ok';
+$provided = $_SERVER['HTTP_X_HEALTH_TOKEN'] ?? '';
+$token = Config::get()->healthToken;
+$detailed = $token !== '' && is_string($provided) && hash_equals($token, $provided);
+
+if (!$detailed) {
+    json_response(['status' => $ready ? 'ok' : 'unavailable'], $ready ? 200 : 503);
+}
+
 json_response([
-    'status' => $status,
-    'time' => gmdate('c'),
-    'release' => Config::get()->release,
+    'status' => $ready ? 'ok' : 'unavailable',
     'checks' => [
         'app' => 'ok',
         'database' => $database,
         'cache' => $cache,
     ],
-], $database === 'ok' ? 200 : 503);
+], $ready ? 200 : 503);

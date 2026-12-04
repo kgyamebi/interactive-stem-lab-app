@@ -32,7 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $username = $usernameInput ?? trim((string) ($_POST['username'] ?? ''));
         $displayName = $displayInput ?? trim((string) ($_POST['display_name'] ?? ''));
         if ($emailInput === null || $usernameInput === null || $displayInput === null || $password === null) {
-            $error = 'Check the name, username, email, and password. Passwords need 10 characters, a letter, and a number.';
+            $error = 'Check the account details and try again.';
         } elseif (!is_string($confirm) || !hash_equals($password, $confirm)) {
             $error = 'The password confirmation does not match.';
         } else {

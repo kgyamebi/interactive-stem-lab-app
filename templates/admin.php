@@ -15,7 +15,7 @@
         <div><dt>p95</dt><dd><?= e((string) $metrics['p95_ms']) ?> ms</dd></div>
         <div><dt>p99</dt><dd><?= e((string) $metrics['p99_ms']) ?> ms</dd></div>
     </dl>
-    <p class="hint">Figures come from the sampled <span class="mono">request_metrics</span> table, not every request. Slow queries are written as structured warnings in the application log.</p>
+    <p class="hint">A sample of recent page timing for this installation.</p>
     <?php if ($metrics['routes'] !== []): ?>
         <div class="table-wrap">
             <table>

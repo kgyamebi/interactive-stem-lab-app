@@ -94,7 +94,7 @@ final class UserRepository
     {
         $limit = max(1, min(100, $limit));
         return Database::all(
-            'SELECT ' . self::USER_COLUMNS . ' FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.created_at DESC LIMIT ' . $limit
+            'SELECT u.id, u.email, u.username, u.display_name, u.is_active, u.created_at, u.last_login_at, r.slug AS role_slug, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.created_at DESC LIMIT ' . $limit
         );
     }
 

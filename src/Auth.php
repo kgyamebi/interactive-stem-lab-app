@@ -83,14 +83,14 @@ final class Auth
     {
         $ip = client_ip();
         if (UserRepository::tooManySignups($ip)) {
-            return ['ok' => false, 'message' => 'Too many new accounts from this network. Try again in an hour.'];
+            return ['ok' => false, 'message' => 'The account could not be created.'];
         }
         try {
             UserRepository::recordSignup($ip);
             $id = UserRepository::create($email, $username, $displayName, $password, 'student');
         } catch (PDOException $exception) {
             if (UserRepository::isDuplicate($exception)) {
-                return ['ok' => false, 'message' => 'An account with that email or username already exists.'];
+                return ['ok' => false, 'message' => 'The account could not be created.'];
             }
             throw $exception;
         }

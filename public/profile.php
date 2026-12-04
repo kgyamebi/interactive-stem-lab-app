@@ -24,7 +24,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if ($action === 'profile') {
         $name = Validator::displayName($_POST['display_name'] ?? null);
         if ($name === null) {
-            $formError['profile'] = 'Use a display name up to 80 characters.';
+            $formError['profile'] = 'That display name could not be saved.';
             $displayName = trim((string) ($_POST['display_name'] ?? ''));
         } else {
             UserRepository::updateProfile((int) Auth::id(), $name);
@@ -37,7 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $next = Validator::password($_POST['new_password'] ?? null);
         $hash = (string) ($user['password_hash'] ?? '');
         if ($next === null) {
-            $formError['password'] = 'New passwords need 10 characters, a letter, and a number.';
+            $formError['password'] = 'That password could not be saved.';
         } elseif (!password_verify($current, $hash)) {
             $formError['password'] = 'The current password does not match.';
         } else {

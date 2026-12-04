@@ -20,6 +20,7 @@
                 <li><span class="swatch swatch-eliminated"></span> Eliminated</li>
                 <li><span class="swatch swatch-found"></span> Found</li>
             </ul>
+            <?php require STEM_ROOT . '/templates/partials/wonder.php'; ?>
         </div>
         <aside class="panel" aria-label="Search controls">
             <div class="control">
@@ -60,9 +61,9 @@
             <details class="how">
                 <summary>How to use this lab</summary>
                 <ol>
-                    <li>Choose linear or binary search and set a target.</li>
+                    <li>Choose linear or binary search and set a target. Click a bar to use its value.</li>
+                    <li>Space starts or pauses. Right arrow checks one cell. Status counts the cells still in play.</li>
                     <li>Binary search sorts the row first, then probes the midpoint.</li>
-                    <li>Compare the check count with a linear scan of the same row.</li>
                 </ol>
             </details>
         </aside>

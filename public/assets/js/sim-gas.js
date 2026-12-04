@@ -16,6 +16,7 @@
     var userPaused = false;
     var flash = { left: 0, right: 0, top: 0, bottom: 0 };
     var lastLive = 0;
+    var saidTemp = -1;
 
     function temperature() {
         return Number(tempInput.value) || 300;
@@ -25,20 +26,28 @@
         return Number(countInput.value) || 220;
     }
 
-    function speedScale() {
+    function theoryMean() {
         return 165 * Math.sqrt(temperature() / 300);
     }
 
+    function sigma() {
+        return theoryMean() / Math.sqrt(Math.PI / 2);
+    }
+
+    function gaussian() {
+        var u = Math.random() || 1e-12;
+        var v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
     function makeParticle() {
-        var angle = Math.random() * Math.PI * 2;
-        var base = 0.55 + Math.random() * 0.9;
-        var speed = base * speedScale();
+        var spread = sigma();
         return {
             x: LEFT + 12 + Math.random() * (RIGHT - LEFT - 24),
             y: TOP + 12 + Math.random() * (BOTTOM - TOP - 24),
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            base: base
+            vx: gaussian() * spread,
+            vy: gaussian() * spread,
+            sigma: spread
         };
     }
 
@@ -53,12 +62,13 @@
     }
 
     function applyTemperature() {
-        var scale = speedScale();
+        var spread = sigma();
         particles.forEach(function (particle) {
-            var mag = Math.hypot(particle.vx, particle.vy) || 1;
-            var next = particle.base * scale;
-            particle.vx = (particle.vx / mag) * next;
-            particle.vy = (particle.vy / mag) * next;
+            var prev = particle.sigma || spread;
+            var ratio = spread / prev;
+            particle.vx *= ratio;
+            particle.vy *= ratio;
+            particle.sigma = spread;
         });
     }
 
@@ -99,10 +109,29 @@
     function publish() {
         document.getElementById("temp-out").textContent = String(Math.round(temperature()));
         document.getElementById("particles-out").textContent = String(targetCount());
-        document.getElementById("stat-speed").textContent = meanSpeed().toFixed(0);
+        var measured = meanSpeed();
+        var theory = theoryMean();
+        document.getElementById("stat-speed").textContent = measured.toFixed(2);
+        var theoryEl = document.getElementById("stat-theory");
+        if (theoryEl) {
+            theoryEl.textContent = theory.toFixed(2);
+        }
+        var errorEl = document.getElementById("stat-error");
+        if (errorEl) {
+            var error = theory > 0 ? ((measured - theory) / theory) * 100 : 0;
+            errorEl.textContent = (error >= 0 ? "+" : "") + error.toFixed(2) + "%";
+        }
         document.getElementById("stat-pressure").textContent = pressureIndex().toFixed(0);
         document.getElementById("stat-ratio").textContent = (temperature() / 300).toFixed(2);
         document.getElementById("stat-status").textContent = userPaused ? "Paused" : "Running";
+        var kelvin = Math.round(temperature());
+        if (kelvin !== saidTemp && window.StemLab.say) {
+            saidTemp = kelvin;
+            window.StemLab.say("At " + kelvin + " K these particles should average about " + theory.toFixed(0) + " on this scale. Heat is faster motion, which is why a sealed bottle feels tighter in the sun.");
+        }
+        if (window.StemLab.mirrorRanges) {
+            window.StemLab.mirrorRanges();
+        }
         var now = window.performance.now();
         if (now - lastLive > 700) {
             lastLive = now;
@@ -148,11 +177,56 @@
         particles.forEach(function (particle) {
             var at = screen(view, particle.x, particle.y);
             var speed = Math.hypot(particle.vx, particle.vy);
-            var norm = Math.min(1, speed / (speedScale() * 1.35));
+            var norm = Math.min(1, speed / (sigma() * 2.2));
             ctx.fillStyle = "hsl(" + Math.round(205 - norm * 180) + ", 85%, " + Math.round(58 + hot * 8) + "%)";
             ctx.beginPath();
             ctx.arc(at[0], at[1], Math.max(1.5, 2.2 * view.scale), 0, Math.PI * 2);
             ctx.fill();
+        });
+        var bins = [];
+        var bin;
+        for (bin = 0; bin < 12; bin += 1) {
+            bins.push(0);
+        }
+        var spread = sigma();
+        var cap = Math.max(1, spread * 4);
+        var expected = [];
+        particles.forEach(function (particle) {
+            var speed = Math.hypot(particle.vx, particle.vy);
+            var slot = Math.min(11, Math.floor((speed / cap) * 12));
+            bins[slot] += 1;
+        });
+        var width = cap / 12;
+        var maxBin = 1;
+        for (bin = 0; bin < 12; bin += 1) {
+            var lo = bin * width;
+            var hi = lo + width;
+            var count = particles.length * (Math.exp(-(lo * lo) / (2 * spread * spread)) - Math.exp(-(hi * hi) / (2 * spread * spread)));
+            expected.push(count);
+            if (bins[bin] > maxBin) {
+                maxBin = bins[bin];
+            }
+            if (count > maxBin) {
+                maxBin = count;
+            }
+        }
+        var histW = Math.min(168, view.width * 0.24);
+        var histH = 44;
+        var x0 = view.width - histW - 18;
+        var base = view.height - 16;
+        ctx.fillStyle = "rgba(7, 16, 24, 0.62)";
+        ctx.fillRect(x0 - 8, base - histH - 20, histW + 16, histH + 28);
+        ctx.fillStyle = "rgba(215, 228, 255, 0.82)";
+        ctx.font = "12px sans-serif";
+        ctx.fillText("Speed spread", x0, base - histH - 6);
+        bins.forEach(function (count, index) {
+            var barH = (count / maxBin) * histH;
+            var slotW = histW / 12 - 2;
+            ctx.fillStyle = "hsl(" + Math.round(205 - (index / 11) * 170) + ", 82%, 64%)";
+            ctx.fillRect(x0 + index * (histW / 12), base - barH, slotW, barH);
+            var theoryH = (expected[index] / maxBin) * histH;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.strokeRect(x0 + index * (histW / 12), base - theoryH, slotW, Math.max(theoryH, 0.5));
         });
     }
 
@@ -208,6 +282,19 @@
                 toggle.textContent = userPaused ? "Play" : "Pause";
                 toggle.setAttribute("aria-pressed", userPaused ? "true" : "false");
             }
+            tempInput.addEventListener("change", function () {
+                if (window.StemLab.note) {
+                    var measured = meanSpeed();
+                    var theory = theoryMean();
+                    window.StemLab.note("Temperature", Math.round(temperature()) + " K · mean " + measured.toFixed(2) + " · theory " + theory.toFixed(2), {
+                        temperature: temperature(),
+                        mean: measured,
+                        theory: theory,
+                        error: theory > 0 ? ((measured - theory) / theory) * 100 : 0,
+                        ratio: temperature() / 300
+                    });
+                }
+            });
             tempInput.addEventListener("input", function () {
                 applyTemperature();
                 publish();
@@ -221,6 +308,7 @@
             toggle.addEventListener("click", function () {
                 userPaused = !userPaused;
                 syncToggle();
+                publish();
                 if (userPaused) {
                     loop.stop();
                     draw();
@@ -230,8 +318,14 @@
             });
             document.getElementById("reset-gas").addEventListener("click", function () {
                 particles = [];
+                impacts = [];
+                flash = { left: 0, right: 0, top: 0, bottom: 0 };
                 resizePopulation();
+                publish();
                 draw();
+            });
+            window.StemLab.bindKeys({
+                " ": function () { toggle.click(); }
             });
             document.addEventListener("visibilitychange", function () {
                 if (document.hidden) {
@@ -240,6 +334,39 @@
                     loop.start();
                 }
             });
+            async function showMe() {
+                var cold = 110;
+                var hot = 820;
+                if (window.StemLab.reducedMotion()) {
+                    tempInput.value = String(hot);
+                    tempInput.dispatchEvent(new Event("input", { bubbles: true }));
+                    window.StemLab.say("Hot. The same particles are simply moving faster. That is the whole of temperature.", true);
+                    window.StemLab.remember("gas-heat", "Cold, then hot", "Raising the temperature sped the same particles up. The mean follows √T.");
+                    return;
+                }
+                tempInput.value = String(cold);
+                tempInput.dispatchEvent(new Event("input", { bubbles: true }));
+                window.StemLab.say("Cold. Watch the same particles as the chamber warms.", true);
+                var step = cold;
+                while (step < hot) {
+                    await window.StemLab.pause(70);
+                    step = Math.min(hot, step + 45);
+                    tempInput.value = String(step);
+                    tempInput.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+                window.StemLab.say("Hot. Nothing was added. The particles are just faster, and the white outline is the shape their speeds should make.", true);
+                window.StemLab.remember("gas-heat", "Cold, then hot", "The same particles sped up as the chamber warmed. Mean speed follows √T.");
+                var hotMean = meanSpeed();
+                var hotTheory = theoryMean();
+                window.StemLab.note("Heated", hot + " K. Theory mean " + hotTheory.toFixed(2) + ". Sample error " + document.getElementById("stat-error").textContent + ".", {
+                    temperature: temperature(),
+                    mean: hotMean,
+                    theory: hotTheory,
+                    error: hotTheory > 0 ? ((hotMean - hotTheory) / hotTheory) * 100 : 0,
+                    ratio: temperature() / 300
+                });
+            }
+            window.StemLab.armShow(showMe);
             new ResizeObserver(function () { draw(); }).observe(canvas.parentElement);
             syncToggle();
             publish();

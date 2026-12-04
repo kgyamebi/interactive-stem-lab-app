@@ -18,6 +18,7 @@
                 <li><span class="swatch swatch-check"></span> Cooler, slower</li>
                 <li><span class="swatch swatch-swap"></span> Hotter, faster</li>
             </ul>
+            <?php require STEM_ROOT . '/templates/partials/wonder.php'; ?>
         </div>
         <aside class="panel" aria-label="Gas controls">
             <div class="control">
@@ -34,18 +35,20 @@
             </div>
             <dl class="readouts">
                 <div><dt>Mean speed</dt><dd id="stat-speed">—</dd></div>
+                <div><dt>Theory mean</dt><dd id="stat-theory">—</dd></div>
+                <div><dt>Mean error</dt><dd id="stat-error">—</dd></div>
                 <div><dt>Pressure index</dt><dd id="stat-pressure">—</dd></div>
                 <div><dt>Ideal P / P₀</dt><dd id="stat-ratio">1.00</dd></div>
                 <div><dt>Motion</dt><dd id="stat-status">Running</dd></div>
             </dl>
-            <p class="formula">P₀ is the pressure expected at 300 K. The index counts wall impulses over the last second.</p>
+            <p class="formula">Each velocity component is drawn from a normal distribution, so the speeds follow the 2D Maxwell–Boltzmann law. The theory mean is σ √(π/2) and scales with √T. White outlines on the histogram are that curve. P₀ is the pressure expected at 300 K.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
                 <summary>How to use this lab</summary>
                 <ol>
                     <li>Drag temperature and watch the color and speed of the particles.</li>
-                    <li>Compare the pressure index with the ideal ratio T / 300.</li>
-                    <li>Pause the motion if you prefer a still chamber.</li>
+                    <li>The corner bars show how those speeds are spread. Compare them with the pressure index and T / 300.</li>
+                    <li>Space pauses the chamber.</li>
                 </ol>
             </details>
         </aside>

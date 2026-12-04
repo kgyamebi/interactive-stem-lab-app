@@ -12,10 +12,14 @@ use StemLab\Repositories\RunRepository;
 use StemLab\Repositories\UserRepository;
 use StemLab\View;
 
-if (!Auth::check()) {
-    redirect('/login.php?next=' . rawurlencode('/admin.php'));
+if (!Auth::check() || !Rbac::allows(Auth::role(), 'users.manage')) {
+    View::render('errors/404', [
+        'title' => 'Page not found',
+        'description' => 'That page is not part of Interactive STEM Lab.',
+        'robots' => 'noindex, nofollow',
+    ], 404);
+    exit;
 }
-Rbac::require('users.manage');
 
 $notice = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -23,12 +27,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $targetId = (int) ($_POST['user_id'] ?? 0);
     $active = (string) ($_POST['active'] ?? '') === '1';
     $target = UserRepository::findById($targetId);
-    if ($target === null) {
-        $notice = 'That member no longer exists.';
-    } elseif ($targetId === (int) Auth::id()) {
-        $notice = 'You cannot change your own active state here.';
-    } elseif (!$active && ($target['role_slug'] ?? '') === 'admin' && UserRepository::countActiveAdmins() <= 1) {
-        $notice = 'Keep at least one active administrator.';
+    if ($target === null || $targetId === (int) Auth::id() || (!$active && ($target['role_slug'] ?? '') === 'admin' && UserRepository::countActiveAdmins() <= 1)) {
+        $notice = 'That change could not be saved.';
     } else {
         UserRepository::setActive($targetId, $active);
         flash($active ? 'Member activated.' : 'Member deactivated.');

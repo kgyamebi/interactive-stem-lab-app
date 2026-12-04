@@ -25,11 +25,18 @@ if ($method === 'GET') {
     if (!Catalog::has($simulation)) {
         json_error('invalid', 'Choose a laboratory.', 422);
     }
-    json_response(['presets' => PresetRepository::forUser((int) Auth::id(), $simulation)]);
+    $presets = array_map(static function (array $row): array {
+        return [
+            'id' => (int) $row['id'],
+            'name' => (string) $row['name'],
+            'params' => is_array($row['params'] ?? null) ? $row['params'] : [],
+        ];
+    }, PresetRepository::forUser((int) Auth::id(), $simulation));
+    json_response(['presets' => $presets]);
 }
 
 if ($method !== 'POST') {
-    json_error('method', 'Use GET or POST for presets.', 405);
+    json_error('rejected', 'That request could not be processed.', 405);
 }
 
 Csrf::requireValid();
@@ -42,7 +49,7 @@ if ($action === 'create') {
     $name = Validator::presetName($body['name'] ?? null);
     $checked = Validator::params($simulation, $body['params'] ?? null);
     if ($name === null || !$checked['ok']) {
-        $message = $name === null ? 'Give the preset a short name.' : $checked['message'];
+        $message = 'That preset could not be saved.';
         if (expects_json()) {
             json_error('invalid', $message, 422);
         }
@@ -62,7 +69,7 @@ if ($action === 'delete') {
     $deleted = PresetRepository::delete((int) Auth::id(), $id);
     if (expects_json()) {
         if (!$deleted) {
-            json_error('not_found', 'That preset is not on your bench.', 404);
+            json_error('not_found', 'That preset could not be changed.', 404);
         }
         json_response(['ok' => true]);
     }
@@ -71,7 +78,7 @@ if ($action === 'delete') {
 }
 
 if (expects_json()) {
-    json_error('invalid', 'Unknown preset action.', 422);
+    json_error('rejected', 'That request could not be processed.', 422);
 }
-flash('Unknown preset action.', 'error');
+flash('That request could not be processed.', 'error');
 redirect('/dashboard.php');

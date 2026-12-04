@@ -13,6 +13,7 @@ final class Headers
             $incoming = bin2hex(random_bytes(8));
         }
         Logger::setRequestId($incoming);
+        header_remove('X-Powered-By');
         header('X-Request-Id: ' . $incoming);
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');

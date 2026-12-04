@@ -82,7 +82,7 @@ final class Validator
             default => null,
         };
         if ($clean === null) {
-            return ['ok' => false, 'message' => 'One of the laboratory controls is outside its allowed range.'];
+            return ['ok' => false, 'message' => 'Those controls could not be saved.'];
         }
         return ['ok' => true, 'params' => $clean];
     }
@@ -129,9 +129,9 @@ final class Validator
             return null;
         }
         return [
-            'angle' => round($angle, 2),
-            'velocity' => round($velocity, 2),
-            'gravity' => round($gravity, 2),
+            'angle' => round($angle, 4),
+            'velocity' => round($velocity, 4),
+            'gravity' => round($gravity, 5),
         ];
     }
 
@@ -159,13 +159,13 @@ final class Validator
                 return null;
             }
             $clean[] = [
-                'x' => round($x, 2),
-                'y' => round($y, 2),
-                'vx' => round($vx, 2),
-                'vy' => round($vy, 2),
+                'x' => round($x, 6),
+                'y' => round($y, 6),
+                'vx' => round($vx, 6),
+                'vy' => round($vy, 6),
             ];
         }
-        return ['starMass' => round($mass, 1), 'planets' => $clean];
+        return ['starMass' => round($mass, 4), 'planets' => $clean];
     }
 
     /**
@@ -194,7 +194,12 @@ final class Validator
         if (!in_array($algorithm, ['bubble', 'insertion', 'quick'], true) || $size === null || $speed === null) {
             return null;
         }
-        return ['algorithm' => $algorithm, 'size' => $size, 'speed' => $speed];
+        $clean = ['algorithm' => $algorithm, 'size' => $size, 'speed' => $speed];
+        $values = self::valueList($params['values'] ?? null, $size, 0, 200);
+        if ($values !== null) {
+            $clean['values'] = $values;
+        }
+        return $clean;
     }
 
     /**
@@ -210,7 +215,34 @@ final class Validator
         if (!in_array($algorithm, ['linear', 'binary'], true) || $size === null || $speed === null || $target === null) {
             return null;
         }
-        return ['algorithm' => $algorithm, 'size' => $size, 'speed' => $speed, 'target' => $target];
+        $clean = ['algorithm' => $algorithm, 'size' => $size, 'speed' => $speed, 'target' => $target];
+        if ($algorithm === 'linear') {
+            $clean['shuffled'] = !empty($params['shuffled']);
+        }
+        $values = self::valueList($params['values'] ?? null, $size, 0, 999);
+        if ($values !== null) {
+            $clean['values'] = $values;
+        }
+        return $clean;
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    private static function valueList(mixed $values, int $size, int $min, int $max): ?array
+    {
+        if (!is_array($values) || count($values) !== $size) {
+            return null;
+        }
+        $clean = [];
+        foreach ($values as $value) {
+            $int = self::intBetween($value, $min, $max);
+            if ($int === null) {
+                return null;
+            }
+            $clean[] = $int;
+        }
+        return $clean;
     }
 
     private static function num(mixed $value, float $min, float $max): ?float

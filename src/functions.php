@@ -143,7 +143,13 @@ function json_response(array $data, int $status = 200): never
 
 function json_error(string $code, string $message, int $status): never
 {
-    json_response(['error' => ['code' => $code, 'message' => $message]], $status);
+    json_response([
+        'error' => [
+            'code' => $code,
+            'message' => $message,
+            'reference' => \StemLab\Logger::requestId(),
+        ],
+    ], $status);
 }
 
 function request_body(): array
@@ -155,7 +161,7 @@ function request_body(): array
             json_error('payload', 'The request body could not be read.', 400);
         }
         if (strlen($raw) > 20000) {
-            json_error('payload', 'That payload is too large.', 413);
+            json_error('rejected', 'That request could not be processed.', 413);
         }
         if (trim($raw) === '') {
             return [];
@@ -163,7 +169,7 @@ function request_body(): array
         try {
             $data = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            json_error('payload', 'The request body must be valid JSON.', 400);
+            json_error('rejected', 'That request could not be processed.', 400);
         }
         return is_array($data) ? $data : [];
     }
@@ -173,6 +179,13 @@ function request_body(): array
 function asset(string $path): string
 {
     $relative = ltrim($path, '/');
+    $config = \StemLab\Config::get();
+    if (!$config->isLocal() && preg_match('/\.(css|js)$/', $relative) === 1) {
+        $min = (string) preg_replace('/\.(css|js)$/', '.min.$1', $relative);
+        if (is_file(STEM_ROOT . '/public/assets/' . $min)) {
+            $relative = $min;
+        }
+    }
     $full = STEM_ROOT . '/public/assets/' . $relative;
     $version = is_file($full) ? (string) filemtime($full) : '1';
     $cdn = rtrim(\StemLab\Config::get()->assetCdn, '/');
@@ -248,6 +261,9 @@ function stem_render(string $template, array $data = [], int $status = 200): voi
     http_response_code($status);
     $sessionOn = session_status() === PHP_SESSION_ACTIVE;
     $user = $sessionOn ? \StemLab\Auth::user() : null;
+    if (is_array($user)) {
+        unset($user['password_hash']);
+    }
     $vars = $data;
     $vars['user'] = $user;
     $vars['csrf'] = $sessionOn ? \StemLab\Csrf::token() : '';

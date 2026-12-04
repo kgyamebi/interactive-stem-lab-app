@@ -74,24 +74,21 @@ final class ErrorHandler
                 echo json_encode([
                     'error' => [
                         'code' => 'server_error',
-                        'message' => 'The lab hit an unexpected error.',
+                        'message' => 'The lab could not finish this request.',
+                        'reference' => Logger::requestId(),
                     ],
                 ], JSON_UNESCAPED_SLASHES);
                 return;
             }
         }
-        $detail = '';
         $config = Config::tryGet();
-        if ($config !== null && $config->isLocal()) {
-            $detail = $error->getMessage();
-        }
         try {
             if ($config !== null) {
                 stem_render('errors/500', [
                     'title' => 'Something went wrong',
                     'description' => 'The lab could not finish this request.',
                     'robots' => 'noindex, nofollow',
-                    'detail' => $detail,
+                    'reference' => Logger::requestId(),
                 ], 500);
                 return;
             }

@@ -18,11 +18,11 @@ final class Formulas
         $height = $gravity > 0 ? ($vy ** 2) / (2 * $gravity) : 0.0;
         $distance = $vx * $time;
         return [
-            'time' => round($time, 4),
-            'max_height' => round($height, 4),
-            'distance' => round($distance, 4),
-            'vx' => round($vx, 4),
-            'vy' => round($vy, 4),
+            'time' => round($time, 6),
+            'max_height' => round($height, 6),
+            'distance' => round($distance, 6),
+            'vx' => round($vx, 6),
+            'vy' => round($vy, 6),
         ];
     }
 }

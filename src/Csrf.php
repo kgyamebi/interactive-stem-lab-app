@@ -44,7 +44,7 @@ final class Csrf
         }
         Logger::warning('csrf.rejected', ['path' => current_path()]);
         if (expects_json()) {
-            json_error('csrf', 'The form token expired. Refresh the page and try again.', 419);
+            json_error('rejected', 'Refresh the page and try again.', 419);
         }
         stem_render('errors/419', [
             'title' => 'Form expired',

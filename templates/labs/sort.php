@@ -21,6 +21,7 @@
                 <li><span class="swatch swatch-pivot"></span> Pivot</li>
                 <li><span class="swatch swatch-found"></span> Sorted</li>
             </ul>
+            <?php require STEM_ROOT . '/templates/partials/wonder.php'; ?>
         </div>
         <aside class="panel" aria-label="Sorting controls">
             <div class="control">
@@ -56,9 +57,9 @@
             <details class="how">
                 <summary>How to use this lab</summary>
                 <ol>
-                    <li>Pick an algorithm, size, and speed.</li>
-                    <li>Start plays the whole sort. Step advances one comparison or swap.</li>
-                    <li>Shuffle builds a new random array.</li>
+                    <li>Pick an algorithm, size, and speed. Switching the algorithm keeps the same bars.</li>
+                    <li>Space plays or pauses. Right arrow steps one comparison or swap.</li>
+                    <li>Click a bar to read its value. Shuffle builds a new random array.</li>
                 </ol>
             </details>
         </aside>

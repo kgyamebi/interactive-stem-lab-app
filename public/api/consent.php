@@ -10,7 +10,7 @@ use StemLab\Repositories\ConsentRepository;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     if (expects_json()) {
-        json_error('method', 'Send a POST to save consent.', 405);
+        json_error('rejected', 'That request could not be processed.', 405);
     }
     redirect('/');
 }

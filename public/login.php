@@ -32,9 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 flash('Welcome back.');
                 redirect($next);
             }
-            $error = $result === 'locked'
-                ? 'Too many attempts. Try again in 15 minutes.'
-                : 'Invalid email or password.';
+            $error = 'Invalid email or password.';
         }
     }
 }

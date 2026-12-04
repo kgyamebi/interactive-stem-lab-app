@@ -31,7 +31,7 @@ final class Rbac
         if (!self::allows(Auth::role(), $permission)) {
             Logger::warning('authz.denied', ['permission' => $permission]);
             if (expects_json()) {
-                json_error('forbidden', 'Your role cannot perform that action.', 403);
+                json_error('forbidden', 'That action is not available.', 403);
             }
             \stem_render('errors/403', [
                 'title' => 'Not allowed',

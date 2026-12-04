@@ -1,53 +1,143 @@
 <?php declare(strict_types=1); ?>
-<section class="hero">
-    <div>
+<div class="home-stage">
+    <canvas id="sky" class="sky" aria-hidden="true"></canvas>
+    <div class="home-aurora" aria-hidden="true"></div>
+    <section class="hero-center">
         <p class="eyebrow">Five live laboratories</p>
-        <h1>Interactive STEM Lab</h1>
-        <p class="lede">Launch a projectile, drop a planet into orbit, heat a gas, and watch sorting and search algorithms move their data in real time.</p>
+        <h1>The experiment<br><em>answers back.</em></h1>
+        <p class="lede">Change one thing and the model answers. If the formulas are new, start with a spectacle and read the sentence under the picture.</p>
+        <p class="sky-live" id="sky-caption" aria-hidden="true"><span class="sky-dot"></span><span>A shell under gravity</span></p>
         <div class="btn-row">
             <a class="btn btn-primary" href="/simulations/projectile.php">Start with motion</a>
             <?php if ($user): ?>
-                <a class="btn btn-ghost" href="/dashboard.php">Open your dashboard</a>
+                <a class="btn btn-ghost" href="/dashboard.php">Open your bench</a>
             <?php else: ?>
                 <a class="btn btn-ghost" href="/register.php">Create a free account</a>
             <?php endif; ?>
         </div>
+    </section>
+
+    <section class="launcher" aria-label="Find a laboratory">
+        <div class="launcher-bar">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25"></circle><path d="M12.5 12.5 17 17"></path></svg>
+            <label class="sr-only" for="lab-filter">Find a laboratory</label>
+            <input id="lab-filter" type="search" placeholder="Find a laboratory" autocomplete="off" enterkeyhint="search">
+            <kbd aria-hidden="true">/</kbd>
+        </div>
+        <ul class="launcher-list">
+            <?php foreach ($labs as $index => $item): ?>
+                <li>
+                    <a href="<?= e($item['href']) ?>" data-index="<?= e((string) ($index + 1)) ?>" data-hay="<?= e(strtolower($item['title'] . ' ' . $item['subject'] . ' ' . $item['topic'] . ' ' . $item['summary'])) ?>">
+                        <span class="lab-mark lab-mark-<?= e($item['badge']) ?>" aria-hidden="true"></span>
+                        <span class="launcher-copy">
+                            <strong><?= e($item['title']) ?></strong>
+                            <span><?= e($item['subject']) ?> · <?= e($item['topic']) ?></span>
+                        </span>
+                        <kbd><?= e((string) ($index + 1)) ?></kbd>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <p id="lab-empty" class="empty launcher-empty" hidden>No laboratory matches that.</p>
+    </section>
+</div>
+
+<section class="fan" aria-label="Preview of each laboratory">
+    <?php
+    $scenes = [
+        'projectile' => '<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M18 96h124"></path><path class="arc" pathLength="1" d="M28 96c22-58 58-78 104-78"></path><circle class="shell" r="4"></circle></svg>',
+        'orbital' => '<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="7"></circle><ellipse cx="80" cy="60" rx="46" ry="18"></ellipse><ellipse cx="80" cy="60" rx="28" ry="46"></ellipse><g class="orbit-spin"><circle cx="124" cy="60" r="3.5"></circle></g></svg>',
+        'gas' => '<svg viewBox="0 0 160 120" aria-hidden="true"><rect class="chamber" x="28" y="18" width="104" height="84" rx="8"></rect><circle class="mote" cx="58" cy="46" r="3"></circle><circle class="mote mote-2" cx="92" cy="40" r="3"></circle><circle class="mote mote-3" cx="74" cy="68" r="3"></circle><circle class="mote mote-4" cx="108" cy="72" r="3"></circle><circle class="mote mote-5" cx="48" cy="82" r="3"></circle></svg>',
+        'sort' => '<svg viewBox="0 0 160 120" aria-hidden="true"><rect class="bar b1" x="28" y="62" width="14" height="36"></rect><rect class="bar b2" x="50" y="40" width="14" height="58"></rect><rect class="bar b3" x="72" y="74" width="14" height="24"></rect><rect class="bar b4" x="94" y="28" width="14" height="70"></rect><rect class="bar b5" x="116" y="52" width="14" height="46"></rect></svg>',
+        'search' => '<svg viewBox="0 0 160 120" aria-hidden="true"><rect class="bar" x="24" y="70" width="12" height="28"></rect><rect class="bar" x="42" y="58" width="12" height="40"></rect><rect class="bar" x="60" y="46" width="12" height="52"></rect><rect class="bar hit" x="78" y="34" width="12" height="64"></rect><rect class="bar" x="96" y="40" width="12" height="58"></rect><rect class="bar" x="114" y="28" width="12" height="70"></rect></svg>',
+    ];
+    foreach ($labs as $index => $item):
+    ?>
+        <a class="lesson tilt-<?= e((string) $index) ?>" href="<?= e($item['href']) ?>">
+            <span class="lesson-art"><?= $scenes[$item['id']] ?? '' ?></span>
+            <span class="lesson-copy">
+                <span class="lesson-kicker"><?= e($item['subject']) ?></span>
+                <strong><?= e($item['title']) ?></strong>
+            </span>
+        </a>
+    <?php endforeach; ?>
+</section>
+
+<section class="proof" aria-label="What the bench includes">
+    <div><strong>5</strong><span>Live laboratories</span></div>
+    <div><strong>60</strong><span>Frames a second on the canvas</span></div>
+    <div><strong>1</strong><span>Bench for presets and run history</span></div>
+    <div><strong>0</strong><span>Account required to try a lab</span></div>
+</section>
+
+<section class="spectacle" aria-labelledby="spectacle-title">
+    <div class="instrument-copy">
+        <h2 id="spectacle-title">Start with a spectacle</h2>
+        <p>No account, and no formulas, required. Each one opens a laboratory and plays a single moment. The precise numbers stay beside the picture.</p>
     </div>
-    <div class="hero-orb" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
+    <div class="spectacle-grid">
+        <a class="spectacle-card" href="/simulations/projectile.php?demo=1">
+            <span class="lesson-kicker">Motion</span>
+            <strong>One throw, two worlds</strong>
+            <span>Earth, then the same throw on the Moon</span>
+        </a>
+        <a class="spectacle-card" href="/simulations/orbital.php?demo=1">
+            <span class="lesson-kicker">Orbits</span>
+            <strong>Five worlds</strong>
+            <span>Each one misses the star on purpose</span>
+        </a>
+        <a class="spectacle-card" href="/simulations/gas.php?demo=1">
+            <span class="lesson-kicker">Gas</span>
+            <strong>Cold, then hot</strong>
+            <span>The same particles, suddenly faster</span>
+        </a>
+        <a class="spectacle-card" href="/simulations/sort.php?demo=1">
+            <span class="lesson-kicker">Sort</span>
+            <strong>Order appears</strong>
+            <span>Bars walk into place, the way a contact list does</span>
+        </a>
+        <a class="spectacle-card" href="/simulations/search.php?demo=1">
+            <span class="lesson-kicker">Search</span>
+            <strong>Half the row, gone</strong>
+            <span>Find one value without reading every cell</span>
+        </a>
     </div>
 </section>
-<section class="feature-row" aria-label="What you can do">
-    <article>
-        <h2>Guest preview</h2>
-        <p>Every simulation runs without an account. Signing in adds saved setups and a history of runs.</p>
-    </article>
-    <article>
-        <h2>Live readouts</h2>
-        <p>Time of flight, orbital speed, wall pressure, comparisons, and search steps update while you work.</p>
-    </article>
-    <article>
-        <h2>Your bench</h2>
-        <p>Students keep their own presets. Administrators can review membership and lab-wide activity.</p>
-    </article>
-</section>
-<section aria-labelledby="labs-heading">
-    <div class="section-head">
-        <h2 id="labs-heading">Choose a laboratory</h2>
+
+<section class="seen" aria-labelledby="seen-title">
+    <div class="instrument-copy">
+        <h2 id="seen-title">What this device has noticed</h2>
+        <p>Kept in this browser only. A Show me is enough to leave a mark.</p>
     </div>
-    <div class="card-grid">
-        <?php foreach ($labs as $item): ?>
-            <article class="card">
-                <p class="badges">
-                    <span class="badge badge-<?= e($item['badge']) ?>"><?= e($item['subject']) ?></span>
-                    <span class="badge badge-quiet"><?= e($item['topic']) ?></span>
-                </p>
-                <h3><a href="<?= e($item['href']) ?>"><?= e($item['title']) ?></a></h3>
-                <p><?= e($item['summary']) ?></p>
-                <a class="text-link" href="<?= e($item['href']) ?>">Open lab</a>
-            </article>
-        <?php endforeach; ?>
+    <ul class="seen-log" id="seen-log">
+        <li class="empty">Nothing yet. Open any laboratory and press Show me.</li>
+    </ul>
+</section>
+
+<section class="seen" aria-labelledby="mission-title">
+    <div class="instrument-copy">
+        <h2 id="mission-title">Missions this browser has finished</h2>
+        <p id="mission-count">Each laboratory holds three. They stay on this device until you clear its storage.</p>
+    </div>
+</section>
+
+<section class="instrument">
+    <div class="instrument-copy">
+        <h2>A bench, not a slideshow.</h2>
+        <p>Each laboratory is a model you can disturb. The readout beside it is the same quantity the picture is drawing, so the picture and the number cannot drift apart.</p>
+    </div>
+    <div class="instrument-grid">
+        <article>
+            <h3>Change one variable</h3>
+            <p>Angle, star mass, temperature, or the algorithm. Everything else on the bench stays still so you can see what that one change did.</p>
+        </article>
+        <article>
+            <h3>Watch the model</h3>
+            <p>A parabola, an orbit, a chamber of particles, or a row of bars. Color means a specific action: comparing, swapping, eliminating, or found.</p>
+        </article>
+        <article>
+            <h3>Keep the setup</h3>
+            <p>Sign in when you want the sliders back tomorrow. Guests can run every laboratory without an account.</p>
+        </article>
     </div>
 </section>
