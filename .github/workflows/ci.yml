@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - name: PHP syntax
+        run: find src public scripts tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Unit tests
+        run: php tests/run.php
+      - name: Reject committed secrets
+        run: |
+          if grep -RInE --include='*.php' -e "APP_SECRET[[:space:]]*=[[:space:]]*['\"][^'\"]{8,}" -e "BEGIN (RSA |OPENSSH )?PRIVATE KEY" src public scripts; then
+            echo "Possible secret in source."
+            exit 1
+          fi
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: lint-and-unit
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: stemlab
+          MYSQL_USER: stemlab
+          MYSQL_PASSWORD: stemlab
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      APP_ENV: local
+      APP_SECRET: ci-secret-value-must-be-32-characters-min
+      APP_URL: http://localhost:8080
+      ENFORCE_HTTPS: "false"
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: stemlab
+      DB_USER: stemlab
+      DB_PASSWORD: stemlab
+      ADMIN_EMAIL: admin@stemlab.test
+      ADMIN_PASSWORD: ChangeMe!LocalOnly1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql
+          coverage: none
+      - name: Apply schema
+        run: php scripts/setup-db.php
+      - name: Seed admin
+        run: php scripts/seed-admin.php
+      - name: Integration tests
+        run: php tests/integration.php
+
+  deploy-sample:
+    runs-on: ubuntu-latest
+    needs: integration
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zero-downtime rollout sketch
+        run: |
+          echo "1. Apply backward-compatible schema updates (scripts/setup-db.php)."
+          echo "2. Start the new release beside the current one."
+          echo "3. Point the load balancer only after GET /health.php returns database ok."
+          echo "4. Keep the previous release directory for an immediate rollback."
+          echo "See deploy/rollout.sh."

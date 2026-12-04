@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin.php
+Disallow: /dashboard.php
+Disallow: /profile.php
+Disallow: /logout.php
+
+# Production serves /robots.txt through robots.php so the Sitemap URL uses APP_URL.
+Sitemap: /sitemap.xml

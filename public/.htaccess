@@ -1,0 +1,23 @@
+DirectoryIndex index.php
+Options -Indexes
+
+RewriteEngine On
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+ErrorDocument 404 /errors/404.php
+ErrorDocument 500 /errors/500.html
+
+<FilesMatch "\.(css|js|svg|webp|png|jpg|jpeg|ico|txt|xml)$">
+    <IfModule mod_headers.c>
+        Header set X-Content-Type-Options "nosniff"
+        Header set Referrer-Policy "strict-origin-when-cross-origin"
+        Header set Cache-Control "public, max-age=604800"
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(php|html)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "private, no-cache"
+    </IfModule>
+</FilesMatch>
