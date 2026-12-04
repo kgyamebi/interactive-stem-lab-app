@@ -5,6 +5,101 @@
     var toastTimer = 0;
     var StemLab = window.StemLab = window.StemLab || {};
 
+    (function rememberDoor() {
+        var door = "course";
+        try {
+            if (localStorage.getItem("stem_lab_door") === "play") {
+                door = "play";
+            }
+        } catch (error) {
+            door = "course";
+        }
+        if (document.body) {
+            document.body.classList.toggle("door-play", door === "play");
+            document.body.classList.toggle("door-course", door !== "play");
+        }
+    }());
+
+    StemLab.mulberry32 = function (seed) {
+        var state = seed >>> 0;
+        return function () {
+            state = state + 0x6D2B79F5 | 0;
+            var mixed = Math.imul(state ^ state >>> 15, 1 | state);
+            mixed = mixed + Math.imul(mixed ^ mixed >>> 7, 61 | mixed) ^ mixed;
+            return ((mixed ^ mixed >>> 14) >>> 0) / 4294967296;
+        };
+    };
+
+    StemLab.flight = function (path) {
+        var spec = path || {};
+        var kind = spec.kind === "slope" ? "slope" : "projectile";
+        var angle = (Number(spec.angle) || 0) * Math.PI / 180;
+        var velocity = Number(spec.velocity) || 0;
+        var gravity = Number(spec.gravity) > 0 ? Number(spec.gravity) : 9.80665;
+        var incline = kind === "slope" ? (Number(spec.incline) || 0) * Math.PI / 180 : 0;
+        var vx = velocity * Math.cos(angle);
+        var vy = velocity * Math.sin(angle);
+        var lift = kind === "slope" ? vy - vx * Math.tan(incline) : vy;
+        var time = lift > 0 ? (2 * lift) / gravity : 0;
+        var horizontal = Math.max(0, vx * time);
+        var cosine = Math.cos(incline);
+        var range = kind === "slope" && Math.abs(cosine) > 1e-9 ? Math.max(0, horizontal / cosine) : horizontal;
+        var points = [];
+        var step;
+        for (step = 0; step <= 48; step += 1) {
+            var t = time * (step / 48);
+            var x = vx * t;
+            var y = vy * t - 0.5 * gravity * t * t;
+            if (kind === "slope") {
+                points.push([Math.abs(cosine) > 1e-9 ? x / cosine : x, y - x * Math.tan(incline)]);
+            } else {
+                points.push([x, y]);
+            }
+        }
+        return { kind: kind, time: time, range: range, points: points };
+    };
+
+    StemLab.freshSeed = function () {
+        if (window.crypto && window.crypto.getRandomValues) {
+            var buffer = new Uint32Array(1);
+            window.crypto.getRandomValues(buffer);
+            return buffer[0] || 1;
+        }
+        return (Math.floor(Math.random() * 4294967295) + 1) >>> 0;
+    };
+
+    StemLab.bindSeed = function (inputId, outputId) {
+        var seed = 1;
+        function normalize(value) {
+            var number = Math.floor(Number(value));
+            if (!Number.isFinite(number) || number < 1 || number > 4294967295) {
+                return seed;
+            }
+            return number >>> 0;
+        }
+        return {
+            read: function () {
+                var field = document.getElementById(inputId);
+                return field ? normalize(field.value) : seed;
+            },
+            write: function (next) {
+                seed = normalize(next);
+                var field = document.getElementById(inputId);
+                var output = document.getElementById(outputId);
+                if (field && document.activeElement !== field) {
+                    field.value = String(seed);
+                }
+                if (output) {
+                    output.textContent = String(seed);
+                }
+                return seed;
+            },
+            current: function () {
+                return seed;
+            }
+        };
+    };
+
     StemLab.registerLab = function (definition) {
         var boot = definition.boot;
         definition.boot = function () {
@@ -343,5 +438,147 @@
             labs[id].boot();
             bindPersistence(labs[id]);
         }
+        bindDoor();
+        bindOffline();
+        bindCopy();
+        bindCodeFields();
+        bindAssignHints();
     });
+
+    function setDoor(door) {
+        var play = door === "play";
+        document.body.classList.toggle("door-play", play);
+        document.body.classList.toggle("door-course", !play);
+        var playButton = document.getElementById("door-play");
+        var courseButton = document.getElementById("door-course");
+        if (playButton) {
+            playButton.setAttribute("aria-pressed", play ? "true" : "false");
+        }
+        if (courseButton) {
+            courseButton.setAttribute("aria-pressed", play ? "false" : "true");
+        }
+        try {
+            localStorage.setItem("stem_lab_door", play ? "play" : "course");
+        } catch (error) {
+            return;
+        }
+    }
+
+    function bindDoor() {
+        var playButton = document.getElementById("door-play");
+        var courseButton = document.getElementById("door-course");
+        var stored = "course";
+        try {
+            stored = localStorage.getItem("stem_lab_door") === "play" ? "play" : "course";
+        } catch (error) {
+            stored = "course";
+        }
+        setDoor(stored);
+        if (playButton) {
+            playButton.addEventListener("click", function () { setDoor("play"); });
+        }
+        if (courseButton) {
+            courseButton.addEventListener("click", function () { setDoor("course"); });
+        }
+    }
+
+    function bindCopy() {
+        document.querySelectorAll("[data-copy]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                var value = button.getAttribute("data-copy") || "";
+                if (!value) {
+                    return;
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(value).then(function () {
+                        StemLab.toast("Code copied.");
+                    }).catch(function () {
+                        StemLab.toast("Copy the code from the page.");
+                    });
+                    return;
+                }
+                StemLab.toast("Copy the code from the page.");
+            });
+        });
+    }
+
+    function bindAssignHints() {
+        document.querySelectorAll("select[name='lab_id']").forEach(function (select) {
+            var hint = select.parentElement ? select.parentElement.querySelector("[data-unit-hint]") : null;
+            if (!hint) {
+                return;
+            }
+            function paint() {
+                var option = select.options[select.selectedIndex];
+                var unit = option ? option.getAttribute("data-unit") || "" : "";
+                hint.textContent = unit === "" ? "" : "The target band uses " + unit + ".";
+            }
+            select.addEventListener("change", paint);
+            paint();
+        });
+    }
+
+    function bindCodeFields() {
+        ["join-code", "room-code"].forEach(function (id) {
+            var field = document.getElementById(id);
+            if (!field) {
+                return;
+            }
+            field.addEventListener("input", function () {
+                var next = field.value.toUpperCase().replace(/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/g, "").slice(0, 6);
+                if (next !== field.value) {
+                    field.value = next;
+                }
+            });
+        });
+    }
+
+    function markOffline(button) {
+        button.textContent = "Saved on this browser";
+        button.setAttribute("aria-pressed", "true");
+    }
+
+    function bindOffline() {
+        var button = document.getElementById("save-offline");
+        if (!button) {
+            return;
+        }
+        if (!("serviceWorker" in navigator)) {
+            button.hidden = true;
+            return;
+        }
+        navigator.serviceWorker.getRegistration().then(function (registration) {
+            if (registration) {
+                markOffline(button);
+            }
+        }).catch(function () {
+            return null;
+        });
+        button.addEventListener("click", function () {
+            navigator.serviceWorker.register("/sw.js").then(function () {
+                var pages = [
+                    "/",
+                    "/course.php",
+                    "/simulations/projectile.php",
+                    "/simulations/slope.php",
+                    "/simulations/bounce.php",
+                    "/simulations/energy.php",
+                    "/simulations/spring.php",
+                    "/simulations/collision.php",
+                    "/simulations/orbital.php",
+                    "/simulations/gas.php",
+                    "/simulations/sort.php",
+                    "/simulations/search.php"
+                ];
+                return Promise.all(pages.map(function (path) {
+                    return fetch(path, { credentials: "same-origin" });
+                }));
+            }).then(function () {
+                markOffline(button);
+                StemLab.toast("Saved. This browser can reopen the labs it has already visited.");
+            }).catch(function () {
+                StemLab.toast("Offline save is not available in this browser.");
+            });
+        });
+    }
 }());

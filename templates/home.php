@@ -70,6 +70,23 @@
     <div><strong>0</strong><span>Account required to try a lab</span></div>
 </section>
 
+<section class="spectacle" aria-labelledby="course-title">
+    <div class="instrument-copy">
+        <h2 id="course-title">The mechanics course</h2>
+        <p>Twelve weeks on the six mechanics benches. Each week names the opening mark the formula already gives.</p>
+    </div>
+    <ol class="course-list">
+        <?php foreach ($syllabus as $week): ?>
+            <li>
+                <a href="<?= e((string) $week['href']) ?>">
+                    <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span><?= e((string) $week['summary']) ?> <?= e(stem_opening((string) $week['lab'])) ?></span></span>
+                    <span class="course-week">Open</span>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+
 <section class="spectacle" aria-labelledby="spectacle-title">
     <div class="instrument-copy">
         <h2 id="spectacle-title">Start with a spectacle</h2>

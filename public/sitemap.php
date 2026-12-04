@@ -17,7 +17,11 @@ $paths = [
     '/login.php',
     '/register.php',
 ];
+$paths[] = '/course.php';
 foreach (Catalog::all() as $lab) {
+    $paths[] = $lab['href'];
+}
+foreach (Catalog::course() as $lab) {
     $paths[] = $lab['href'];
 }
 echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";

@@ -16,6 +16,14 @@
     var paused = false;
     var stepping = false;
     var source = [];
+    var sample = null;
+
+    function seeds() {
+        if (!sample) {
+            sample = window.StemLab.bindSeed("sample-seed", "seed-out");
+        }
+        return sample;
+    }
 
     function ordered(list) {
         var i;
@@ -31,11 +39,13 @@
     function size() { return Number(document.getElementById("size").value) || 28; }
     function speed() { return Number(document.getElementById("speed").value) || 70; }
 
-    function shuffleValues(count) {
+    function shuffleValues(count, seed) {
+        seeds().write(seed === undefined ? window.StemLab.freshSeed() : seed);
+        var random = window.StemLab.mulberry32(seeds().current());
         var next = [];
         var i;
         for (i = 0; i < count; i += 1) {
-            next.push(4 + Math.floor(Math.random() * 96));
+            next.push(4 + Math.floor(random() * 96));
         }
         values = next;
         source = next.slice();
@@ -53,8 +63,15 @@
         document.getElementById("stat-compare").textContent = String(comparisons);
         document.getElementById("stat-swap").textContent = String(swaps);
         document.getElementById("stat-status").textContent = status;
+        var seedOut = document.getElementById("seed-out");
+        if (seedOut && sample) {
+            seedOut.textContent = String(sample.current());
+        }
         if (window.StemLab.mirrorRanges) {
             window.StemLab.mirrorRanges();
+        }
+        if (window.StemLab.refreshNotebook) {
+            window.StemLab.refreshNotebook();
         }
     }
 
@@ -300,12 +317,17 @@
             });
             document.getElementById("shuffle").addEventListener("click", function () {
                 token += 1;
-                shuffleValues(size());
+                shuffleValues(size(), window.StemLab.freshSeed());
+                announce();
+            });
+            document.getElementById("sample-seed").addEventListener("change", function () {
+                token += 1;
+                shuffleValues(size(), seeds().read());
                 announce();
             });
             document.getElementById("size").addEventListener("input", function () {
                 token += 1;
-                shuffleValues(size());
+                shuffleValues(size(), seeds().read());
             });
             document.getElementById("speed").addEventListener("input", publish);
             document.getElementById("algorithm").addEventListener("change", function () {
@@ -347,16 +369,23 @@
                 document.getElementById("size").value = "14";
                 document.getElementById("speed").value = "100";
                 token += 1;
-                shuffleValues(14);
+                shuffleValues(14, seeds().read());
                 window.StemLab.say("Each bar is a number. Amber is a comparison, rose is a swap, and green has found its place.", true);
                 play(false);
             }
             window.StemLab.armShow(showMe);
             new ResizeObserver(function () { draw(); }).observe(canvas.parentElement);
-            shuffleValues(size());
+            shuffleValues(size(), seeds().read());
         },
         getParams: function () {
-            return { algorithm: algorithm(), size: size(), speed: speed(), values: source.slice() };
+            return {
+                algorithm: algorithm(),
+                size: size(),
+                speed: speed(),
+                seed: seeds().current(),
+                values: source.slice(),
+                arranged: values.slice()
+            };
         },
         getMeta: function () {
             return { comparisons: comparisons, swaps: swaps, status: status };
@@ -367,6 +396,9 @@
             document.getElementById("size").value = String(params.size || 28);
             document.getElementById("speed").value = String(params.speed || 70);
             token += 1;
+            if (params.seed) {
+                seeds().write(params.seed);
+            }
             var incoming = Array.isArray(params.values) ? params.values.map(Number).filter(function (value) { return Number.isFinite(value); }) : [];
             if (incoming.length === size()) {
                 values = incoming.slice();
@@ -380,7 +412,7 @@
                 draw();
                 return;
             }
-            shuffleValues(size());
+            shuffleValues(size(), params.seed ? seeds().read() : window.StemLab.freshSeed());
         }
     });
 }());

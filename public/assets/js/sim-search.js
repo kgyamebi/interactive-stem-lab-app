@@ -17,20 +17,29 @@
     var token = 0;
     var paused = false;
     var stepping = false;
+    var sample = null;
+
+    function seeds() {
+        if (!sample) {
+            sample = window.StemLab.bindSeed("sample-seed", "seed-out");
+        }
+        return sample;
+    }
 
     function algorithm() { return document.getElementById("algorithm").value; }
     function size() { return Number(document.getElementById("size").value) || 21; }
     function speed() { return Number(document.getElementById("speed").value) || 55; }
     function target() { return Number(document.getElementById("target").value) || 0; }
+    function checks(count) { return count + (count === 1 ? " check" : " checks"); }
 
-    function makeSorted(count) {
+    function makeSorted(count, random) {
         var pool = [];
         var i;
         for (i = 1; i <= count * 3; i += 1) {
             pool.push(i);
         }
         for (i = pool.length - 1; i > 0; i -= 1) {
-            var j = Math.floor(Math.random() * (i + 1));
+            var j = Math.floor(random() * (i + 1));
             var tmp = pool[i];
             pool[i] = pool[j];
             pool[j] = tmp;
@@ -38,8 +47,19 @@
         return pool.slice(0, count).sort(function (a, b) { return a - b; });
     }
 
-    function resetArray(count) {
-        sorted = makeSorted(count);
+    function shuffleInPlace(list, random) {
+        var i;
+        for (i = list.length - 1; i > 0; i -= 1) {
+            var j = Math.floor(random() * (i + 1));
+            var tmp = list[i];
+            list[i] = list[j];
+            list[j] = tmp;
+        }
+    }
+
+    function resetArray(count, seed) {
+        seeds().write(seed === undefined ? seeds().read() : seed);
+        sorted = makeSorted(count, window.StemLab.mulberry32(seeds().current()));
         steps = 0;
         status = "Ready";
         foundIndex = -1;
@@ -61,13 +81,7 @@
         box.disabled = false;
         values = sorted.slice();
         if (box.checked) {
-            var i;
-            for (i = values.length - 1; i > 0; i -= 1) {
-                var j = Math.floor(Math.random() * (i + 1));
-                var tmp = values[i];
-                values[i] = values[j];
-                values[j] = tmp;
-            }
+            shuffleInPlace(values, window.StemLab.mulberry32((seeds().current() + 1) >>> 0));
         }
     }
 
@@ -77,8 +91,15 @@
         document.getElementById("stat-steps").textContent = String(steps);
         document.getElementById("stat-target").textContent = String(target());
         document.getElementById("stat-status").textContent = status;
+        var seedOut = document.getElementById("seed-out");
+        if (seedOut && sample) {
+            seedOut.textContent = String(sample.current());
+        }
         if (window.StemLab.mirrorRanges) {
             window.StemLab.mirrorRanges();
+        }
+        if (window.StemLab.refreshNotebook) {
+            window.StemLab.refreshNotebook();
         }
     }
 
@@ -191,9 +212,9 @@
                 announce();
                 if (window.StemLab.say) {
                     if (status === "Found") {
-                        window.StemLab.say("Found " + target() + " in " + steps + " checks, out of " + values.length + " cells. A dictionary works like this: open the middle, then throw half away.", true);
-                        window.StemLab.remember("search-found", "Found without reading every cell", "Binary search found " + target() + " in " + steps + " checks out of " + values.length + ".");
-                        window.StemLab.note("Found", target() + " in " + steps + " checks of " + values.length + " cells", {
+                        window.StemLab.say("Found " + target() + " in " + checks(steps) + ", out of " + values.length + " cells. A dictionary works like this: open the middle, then throw half away.", true);
+                        window.StemLab.remember("search-found", "Found without reading every cell", "Binary search found " + target() + " in " + checks(steps) + " out of " + values.length + ".");
+                        window.StemLab.note("Found", target() + " in " + checks(steps) + " of " + values.length + " cells", {
                             algorithm: algorithm(),
                             size: values.length,
                             steps: steps,
@@ -201,7 +222,7 @@
                         });
                     } else {
                         window.StemLab.say("Not in the row. The search still had to prove every remaining cell was wrong.", true);
-                        window.StemLab.note("Not found", target() + " is absent after " + steps + " checks of " + values.length + " cells.", {
+                        window.StemLab.note("Not found", target() + " is absent after " + checks(steps) + " of " + values.length + " cells.", {
                             algorithm: algorithm(),
                             size: values.length,
                             steps: steps,
@@ -271,11 +292,15 @@
             document.getElementById("speed").addEventListener("input", publish);
             document.getElementById("size").addEventListener("input", function () {
                 token += 1;
-                resetArray(size());
+                resetArray(size(), seeds().read());
+            });
+            document.getElementById("sample-seed").addEventListener("change", function () {
+                token += 1;
+                resetArray(size(), seeds().read());
             });
             document.getElementById("new-array").addEventListener("click", function () {
                 token += 1;
-                resetArray(size());
+                resetArray(size(), window.StemLab.freshSeed());
             });
             document.getElementById("start").addEventListener("click", function () { play(false); });
             document.getElementById("pause").addEventListener("click", function () {
@@ -317,7 +342,7 @@
                 document.getElementById("size").value = "21";
                 document.getElementById("speed").value = "42";
                 token += 1;
-                resetArray(21);
+                resetArray(21, seeds().read());
                 var goal = sorted[Math.floor(sorted.length / 2)] || sorted[0];
                 document.getElementById("target").value = String(goal);
                 publish();
@@ -340,6 +365,7 @@
                 speed: speed(),
                 target: target(),
                 shuffled: document.getElementById("shuffle-order").checked,
+                seed: seeds().current(),
                 values: values.slice()
             };
         },
@@ -357,6 +383,9 @@
                 document.getElementById("target").value = String(params.target);
             }
             token += 1;
+            if (params.seed) {
+                seeds().write(params.seed);
+            }
             var incoming = Array.isArray(params.values) ? params.values.map(Number).filter(function (value) { return Number.isFinite(value); }) : [];
             if (incoming.length === size()) {
                 sorted = incoming.slice().sort(function (a, b) { return a - b; });
@@ -376,7 +405,7 @@
                 draw();
                 return;
             }
-            resetArray(size());
+            resetArray(size(), params.seed ? seeds().read() : window.StemLab.freshSeed());
         }
     });
 }());

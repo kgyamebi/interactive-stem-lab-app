@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS presets (
   KEY idx_presets_user_sim (user_id, simulation),
   KEY idx_presets_updated (updated_at),
   CONSTRAINT fk_presets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT chk_presets_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search'))
+  CONSTRAINT chk_presets_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search', 'slope', 'bounce', 'energy', 'spring', 'collision'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS runs (
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS runs (
   KEY idx_runs_user_created (user_id, created_at),
   KEY idx_runs_simulation_created (simulation, created_at),
   CONSTRAINT fk_runs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT chk_runs_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search'))
+  CONSTRAINT chk_runs_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search', 'slope', 'bounce', 'energy', 'spring', 'collision'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS login_attempts (
@@ -158,3 +158,81 @@ SELECT r.id, p.id
 FROM roles r
 JOIN permissions p
 WHERE r.slug = 'admin';
+
+CREATE TABLE IF NOT EXISTS classes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  owner_id INT UNSIGNED NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  join_code CHAR(6) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_classes_code (join_code),
+  KEY idx_classes_owner (owner_id, created_at),
+  CONSTRAINT fk_classes_owner FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS class_members (
+  class_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (class_id, user_id),
+  KEY idx_class_members_user (user_id),
+  CONSTRAINT fk_members_class FOREIGN KEY (class_id) REFERENCES classes (id) ON DELETE CASCADE,
+  CONSTRAINT fk_members_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS assignments (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  class_id INT UNSIGNED NOT NULL,
+  lab_id VARCHAR(32) NOT NULL,
+  title VARCHAR(80) NOT NULL,
+  brief VARCHAR(400) NOT NULL,
+  metric VARCHAR(32) NOT NULL,
+  target_min DOUBLE NULL,
+  target_max DOUBLE NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_assignments_class (class_id, created_at),
+  CONSTRAINT fk_assignments_class FOREIGN KEY (class_id) REFERENCES classes (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS submissions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  assignment_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  display_name VARCHAR(80) NOT NULL,
+  prediction DOUBLE NULL,
+  result_value DOUBLE NOT NULL,
+  residual DOUBLE NULL,
+  seed INT UNSIGNED NULL,
+  verdict VARCHAR(16) NOT NULL,
+  notebook_json MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_submissions_once (assignment_id, user_id),
+  KEY idx_submissions_user (user_id),
+  CONSTRAINT fk_submissions_assignment FOREIGN KEY (assignment_id) REFERENCES assignments (id) ON DELETE CASCADE,
+  CONSTRAINT fk_submissions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS assignment_seeds (
+  assignment_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  seed INT UNSIGNED NOT NULL,
+  PRIMARY KEY (assignment_id, user_id),
+  CONSTRAINT fk_seeds_assignment FOREIGN KEY (assignment_id) REFERENCES assignments (id) ON DELETE CASCADE,
+  CONSTRAINT fk_seeds_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE classes ADD COLUMN paused TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE classes ADD COLUMN anonymize TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE assignments ADD COLUMN door VARCHAR(8) NOT NULL DEFAULT 'course';
+ALTER TABLE assignments ADD COLUMN max_attempts TINYINT UNSIGNED NOT NULL DEFAULT 0;
+ALTER TABLE assignments ADD COLUMN scoring VARCHAR(8) NOT NULL DEFAULT 'latest';
+ALTER TABLE submissions ADD COLUMN attempt_count INT UNSIGNED NOT NULL DEFAULT 1;
+ALTER TABLE submissions ADD COLUMN revision_open TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE presets DROP CHECK chk_presets_sim;
+ALTER TABLE presets ADD CONSTRAINT chk_presets_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search', 'slope', 'bounce', 'energy', 'spring', 'collision'));
+ALTER TABLE runs DROP CHECK chk_runs_sim;
+ALTER TABLE runs ADD CONSTRAINT chk_runs_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search', 'slope', 'bounce', 'energy', 'spring', 'collision'));

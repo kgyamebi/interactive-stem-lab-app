@@ -21,6 +21,26 @@ $wonderLines = [
         'why' => 'This is how you find a word in a dictionary without reading every page.',
         'idle' => 'Pick a target, or press Show me and watch half the row disappear at a time.',
     ],
+    'slope' => [
+        'why' => 'The same throw, landing up a hill or down one.',
+        'idle' => 'Tip the slope, or press Show me and watch the shell meet the incline.',
+    ],
+    'bounce' => [
+        'why' => 'This is why a ball never quite returns to the hand that dropped it.',
+        'idle' => 'Choose how springy the floor is, or press Show me for a drop.',
+    ],
+    'energy' => [
+        'why' => 'This is why a tossed ball slows as it rises, then falls faster.',
+        'idle' => 'Give it some upward speed, or press Show me and watch the bars trade.',
+    ],
+    'spring' => [
+        'why' => 'This is the tick of a mass on a spring, and of many clocks.',
+        'idle' => 'Pull it and release, or press Show me for one full swing.',
+    ],
+    'collision' => [
+        'why' => 'This is two carts meeting on a track, and a cue ball finding another.',
+        'idle' => 'Set the two speeds, or press Show me for an even exchange.',
+    ],
 ];
 $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
 ?>
@@ -29,17 +49,24 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
         <p class="wonder-kicker">In plain words</p>
         <span class="wonder-actions">
             <button class="btn btn-ghost btn-small" type="button" id="copy-link">Copy link</button>
+            <button class="btn btn-ghost btn-small" type="button" id="share-card">Card</button>
             <button class="btn btn-primary btn-small" type="button" id="show-me">Show me</button>
         </span>
     </div>
     <p class="wonder-plain" id="plain"><?= e($wonder['idle']) ?></p>
     <p class="wonder-why"><?= e($wonder['why']) ?></p>
+    <p class="bench-mark is-wait" id="bench-mark">The check starts with the first reading.</p>
+    <div class="class-bar" id="class-bar" hidden>
+        <p id="class-task"></p>
+        <p class="outbox-state" id="outbox-state" hidden>Saved locally — syncing when online.</p>
+        <button class="btn btn-primary btn-small" type="button" id="hand-in" disabled>Hand in</button>
+    </div>
     <div class="field" id="field">
         <div class="wonder-bar">
             <p class="wonder-kicker">Field notes</p>
             <span class="wonder-actions">
                 <button class="btn btn-ghost btn-small" type="button" id="pin-result">Pin</button>
-                <button class="btn btn-ghost btn-small" type="button" id="download-report">Report</button>
+                <button class="btn btn-ghost btn-small" type="button" id="download-report">Record</button>
             </span>
         </div>
         <label for="predict">Predict before you run</label>
@@ -48,6 +75,12 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
         <p class="field-score" id="predict-score">The difference appears after the run.</p>
         <p class="field-pin" id="pin-readout">Nothing pinned yet. Finish a run, then pin it to measure the next one against it.</p>
         <p class="field-sense" id="sensitivity"></p>
+        <div class="ledger" id="ledger">
+            <p class="wonder-kicker">Notebook</p>
+            <p class="ledger-verdict" id="ledger-verdict">The independent check appears with the first reading.</p>
+            <p class="ledger-detail" id="ledger-detail"></p>
+            <p class="ledger-assume" id="ledger-assume"></p>
+        </div>
         <ol class="missions" id="missions"></ol>
     </div>
     <div class="trials">
@@ -58,3 +91,6 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
         <ol class="trial-log" id="trial-log"></ol>
     </div>
 </section>
+<div class="pause-screen" id="pause-screen" hidden role="status" aria-live="assertive">
+    <p>Paused by the instructor.</p>
+</div>

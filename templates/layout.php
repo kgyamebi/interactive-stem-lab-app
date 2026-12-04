@@ -51,6 +51,7 @@ $ogImage = app_url() . '/assets/og.svg';
                     ?>
                         <a href="<?= e($item['href']) ?>"<?= nav_attr($item['href']) ?>><?= e($short[$item['id']] ?? $item['title']) ?></a>
                     <?php endforeach; ?>
+                    <a href="/course.php"<?= nav_attr('/course.php') ?>>Course</a>
                 </div>
                 <details class="nav-details nav-details-compact">
                     <summary>Labs</summary>
@@ -58,8 +59,13 @@ $ogImage = app_url() . '/assets/og.svg';
                         <?php foreach ($labs as $item): ?>
                             <a href="<?= e($item['href']) ?>"<?= nav_attr($item['href']) ?>><?= e($item['title']) ?></a>
                         <?php endforeach; ?>
+                        <a href="/course.php"<?= nav_attr('/course.php') ?>>Mechanics course</a>
                     </div>
                 </details>
+                <div class="door-switch" role="group" aria-label="How much detail">
+                    <button class="door-btn" type="button" id="door-play" aria-pressed="false">Play</button>
+                    <button class="door-btn" type="button" id="door-course" aria-pressed="true">Course</button>
+                </div>
                 <button class="tour-replay" type="button" id="command-open" aria-haspopup="dialog">
                     <span>Commands</span>
                 </button>
@@ -69,6 +75,7 @@ $ogImage = app_url() . '/assets/og.svg';
                 </button>
                 <?php if ($user): ?>
                     <a href="/dashboard.php"<?= nav_attr('/dashboard.php') ?>>Bench</a>
+                    <a href="/class.php"<?= nav_attr('/class.php') ?>>Class</a>
                     <a href="/profile.php"<?= nav_attr('/profile.php') ?>>Profile</a>
                     <?php if (($user['role_slug'] ?? '') === 'admin'): ?>
                         <a href="/admin.php"<?= nav_attr('/admin.php') ?>>Admin</a>
@@ -98,6 +105,7 @@ $ogImage = app_url() . '/assets/og.svg';
     <div class="wrap footer-inner">
         <p>Interactive STEM Lab · <?= e($year) ?></p>
         <nav aria-label="Legal">
+            <button class="linkish" type="button" id="save-offline">Save for offline</button>
             <a href="/privacy.php"<?= nav_attr('/privacy.php') ?>>Privacy</a>
             <a href="/terms.php"<?= nav_attr('/terms.php') ?>>Terms</a>
             <a href="/health.php">Status</a>

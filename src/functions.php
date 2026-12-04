@@ -51,7 +51,17 @@ function allowed_paths(): array
         '/admin.php',
         '/privacy.php',
         '/terms.php',
+        '/course.php',
+        '/class.php',
+        '/room.php',
+        '/department.php',
+        '/verify.php',
         '/simulations/projectile.php',
+        '/simulations/slope.php',
+        '/simulations/bounce.php',
+        '/simulations/energy.php',
+        '/simulations/spring.php',
+        '/simulations/collision.php',
         '/simulations/orbital.php',
         '/simulations/gas.php',
         '/simulations/sort.php',
@@ -247,6 +257,22 @@ function nav_attr(string $href): string
     return current_path() === $href ? ' aria-current="page"' : '';
 }
 
+function stem_opening(string $lab): string
+{
+    $shown = static function (float $value): string {
+        return number_format($value, 6, '.', '');
+    };
+    return match ($lab) {
+        'projectile' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::projectile(55, 28, 9.80665)['distance']) . ' m.',
+        'slope' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::slope(45, 28, 15, 9.80665)['range']) . ' m along the slope. The same throw on flat ground is ' . $shown(\StemLab\Simulations\Formulas::slope(45, 28, 15, 9.80665)['flat']) . ' m.',
+        'bounce' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::bounce(8, 0.8, 9.80665)['next_height']) . ' m, then ' . $shown(\StemLab\Simulations\Formulas::bounce(8, 0.8, 9.80665)['second_height']) . ' m.',
+        'energy' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::energy(1, 8, 2, 9.80665)['total']) . ' J.',
+        'spring' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::spring(1, 20, 0.4)['period']) . ' s.',
+        'collision' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::collision(1, 4, 2, 0, 1)['v2']) . ' m/s. Momentum stays ' . $shown(\StemLab\Simulations\Formulas::collision(1, 4, 2, 0, 1)['momentum']) . '.',
+        default => '',
+    };
+}
+
 function text_length(string $value): int
 {
     if (function_exists('mb_strlen')) {
@@ -274,6 +300,8 @@ function stem_render(string $template, array $data = [], int $status = 200): voi
     $vars['bodyClass'] = (string) ($data['bodyClass'] ?? '');
     $vars['labId'] = (string) ($data['labId'] ?? '');
     $vars['labs'] = \StemLab\Catalog::all();
+    $vars['course'] = \StemLab\Catalog::course();
+    $vars['syllabus'] = \StemLab\Catalog::syllabus();
     $vars['flashMessage'] = take_flash();
     $vars['year'] = gmdate('Y');
     $vars['consentSet'] = isset($_COOKIE['stem_consent']) && is_string($_COOKIE['stem_consent']) && $_COOKIE['stem_consent'] !== '';

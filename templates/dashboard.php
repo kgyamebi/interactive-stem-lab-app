@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 $labById = [];
-foreach ($labs as $item) {
+foreach (array_merge($labs, $course ?? []) as $item) {
     $labById[(string) $item['id']] = $item;
 }
 $runLabels = [
@@ -16,10 +16,31 @@ $runLabels = [
     'temperature' => 'Temperature',
     'meanSpeed' => 'Mean speed',
     'mean_speed' => 'Mean speed',
-    'pressureIndex' => 'Pressure',
-    'pressure_index' => 'Pressure',
+    'meanSem' => 'Std. error',
+    'mean_sem' => 'Std. error',
+    'seed' => 'Seed',
+    'pressureIndex' => 'Wall impulse',
+    'pressure_index' => 'Wall impulse',
     'steps' => 'Checks',
     'found' => 'Found',
+    'range' => 'Range',
+    'horizontal' => 'Along the ground',
+    'flat' => 'Same throw, flat',
+    'gap' => 'Slope minus flat',
+    'next_height' => 'Next height',
+    'second_height' => 'Second apex',
+    'third_height' => 'Third apex',
+    'fall_time' => 'Fall time',
+    'kinetic' => 'Kinetic',
+    'potential' => 'Potential',
+    'total' => 'Total',
+    'apex' => 'Apex',
+    'period' => 'Period',
+    'energy' => 'Energy',
+    'v1' => 'First speed',
+    'v2' => 'Second speed',
+    'momentum' => 'Momentum',
+    'momentum_after' => 'Momentum after',
 ];
 ?>
 <header class="page-head">
@@ -31,6 +52,13 @@ $runLabels = [
     <?php foreach ($labs as $item): ?>
         <article class="card">
             <p class="badges"><span class="badge badge-<?= e($item['badge']) ?>"><?= e($item['subject']) ?></span></p>
+            <h2><a href="<?= e($item['href']) ?>"><?= e($item['title']) ?></a></h2>
+            <a class="text-link" href="<?= e($item['href']) ?>">Open lab</a>
+        </article>
+    <?php endforeach; ?>
+    <?php foreach ($course ?? [] as $item): ?>
+        <article class="card">
+            <p class="badges"><span class="badge badge-<?= e($item['badge']) ?>"><?= e($item['subject']) ?> · Week <?= e((string) $item['week']) ?></span></p>
             <h2><a href="<?= e($item['href']) ?>"><?= e($item['title']) ?></a></h2>
             <a class="text-link" href="<?= e($item['href']) ?>">Open lab</a>
         </article>

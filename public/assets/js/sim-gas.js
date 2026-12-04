@@ -17,6 +17,19 @@
     var flash = { left: 0, right: 0, top: 0, bottom: 0 };
     var lastLive = 0;
     var saidTemp = -1;
+    var sample = null;
+    var rng = null;
+
+    function seeds() {
+        if (!sample) {
+            sample = window.StemLab.bindSeed("sample-seed", "seed-out");
+        }
+        return sample;
+    }
+
+    function unitRandom() {
+        return rng();
+    }
 
     function temperature() {
         return Number(tempInput.value) || 300;
@@ -35,20 +48,29 @@
     }
 
     function gaussian() {
-        var u = Math.random() || 1e-12;
-        var v = Math.random();
+        var u = unitRandom() || 1e-12;
+        var v = unitRandom();
         return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     }
 
     function makeParticle() {
         var spread = sigma();
         return {
-            x: LEFT + 12 + Math.random() * (RIGHT - LEFT - 24),
-            y: TOP + 12 + Math.random() * (BOTTOM - TOP - 24),
+            x: LEFT + 12 + unitRandom() * (RIGHT - LEFT - 24),
+            y: TOP + 12 + unitRandom() * (BOTTOM - TOP - 24),
             vx: gaussian() * spread,
             vy: gaussian() * spread,
             sigma: spread
         };
+    }
+
+    function rebuildSample(seed) {
+        seeds().write(seed);
+        rng = window.StemLab.mulberry32(seeds().current());
+        particles = [];
+        impacts = [];
+        flash = { left: 0, right: 0, top: 0, bottom: 0 };
+        resizePopulation();
     }
 
     function resizePopulation() {
@@ -97,13 +119,27 @@
         return total;
     }
 
-    function meanSpeed() {
-        if (!particles.length) {
-            return 0;
-        }
+    function speedStats() {
+        var count = particles.length;
+        var speeds = [];
         var total = 0;
-        particles.forEach(function (particle) { total += Math.hypot(particle.vx, particle.vy); });
-        return total / particles.length;
+        var index;
+        for (index = 0; index < count; index += 1) {
+            speeds.push(Math.hypot(particles[index].vx, particles[index].vy));
+            total += speeds[index];
+        }
+        var mean = count ? total / count : 0;
+        var square = 0;
+        for (index = 0; index < count; index += 1) {
+            var delta = speeds[index] - mean;
+            square += delta * delta;
+        }
+        var deviation = count > 1 ? Math.sqrt(square / (count - 1)) : 0;
+        return { mean: mean, sem: count > 0 ? deviation / Math.sqrt(count) : 0 };
+    }
+
+    function meanSpeed() {
+        return speedStats().mean;
     }
 
     function publish() {
@@ -112,9 +148,17 @@
         var measured = meanSpeed();
         var theory = theoryMean();
         document.getElementById("stat-speed").textContent = measured.toFixed(2);
+        var semEl = document.getElementById("stat-sem");
+        if (semEl) {
+            semEl.textContent = speedStats().sem.toFixed(2);
+        }
+        var seedOut = document.getElementById("seed-out");
+        if (seedOut && sample) {
+            seedOut.textContent = String(sample.current());
+        }
         var theoryEl = document.getElementById("stat-theory");
         if (theoryEl) {
-            theoryEl.textContent = theory.toFixed(2);
+            theoryEl.textContent = theory.toFixed(6);
         }
         var errorEl = document.getElementById("stat-error");
         if (errorEl) {
@@ -122,22 +166,25 @@
             errorEl.textContent = (error >= 0 ? "+" : "") + error.toFixed(2) + "%";
         }
         document.getElementById("stat-pressure").textContent = pressureIndex().toFixed(0);
-        document.getElementById("stat-ratio").textContent = (temperature() / 300).toFixed(2);
+        document.getElementById("stat-ratio").textContent = (temperature() / 300).toFixed(6);
         document.getElementById("stat-status").textContent = userPaused ? "Paused" : "Running";
         var kelvin = Math.round(temperature());
         if (kelvin !== saidTemp && window.StemLab.say) {
             saidTemp = kelvin;
-            window.StemLab.say("At " + kelvin + " K these particles should average about " + theory.toFixed(0) + " on this scale. Heat is faster motion, which is why a sealed bottle feels tighter in the sun.");
+            window.StemLab.say("At " + kelvin + " K the theory mean is " + theory.toFixed(6) + " on this scale. Heat is faster motion, which is why a sealed bottle feels tighter in the sun.");
         }
         if (window.StemLab.mirrorRanges) {
             window.StemLab.mirrorRanges();
+        }
+        if (window.StemLab.refreshNotebook) {
+            window.StemLab.refreshNotebook();
         }
         var now = window.performance.now();
         if (now - lastLive > 700) {
             lastLive = now;
             var live = document.getElementById("live");
             if (live) {
-                live.textContent = "Temperature " + Math.round(temperature()) + " kelvin. Ideal pressure ratio " + (temperature() / 300).toFixed(2) + ".";
+                live.textContent = "Temperature " + Math.round(temperature()) + " kelvin. Ideal pressure ratio " + (temperature() / 300).toFixed(6) + ".";
             }
         }
     }
@@ -275,7 +322,12 @@
             tempInput = document.getElementById("temperature");
             countInput = document.getElementById("particles");
             userPaused = window.StemLab.reducedMotion();
-            resizePopulation();
+            rebuildSample(seeds().read());
+            document.getElementById("sample-seed").addEventListener("change", function () {
+                rebuildSample(seeds().read());
+                publish();
+                draw();
+            });
             loop = window.StemLab.animate(tick);
             var toggle = document.getElementById("toggle-motion");
             function syncToggle() {
@@ -286,7 +338,7 @@
                 if (window.StemLab.note) {
                     var measured = meanSpeed();
                     var theory = theoryMean();
-                    window.StemLab.note("Temperature", Math.round(temperature()) + " K · mean " + measured.toFixed(2) + " · theory " + theory.toFixed(2), {
+                    window.StemLab.note("Temperature", Math.round(temperature()) + " K · mean " + measured.toFixed(2) + " · theory " + theory.toFixed(6), {
                         temperature: temperature(),
                         mean: measured,
                         theory: theory,
@@ -301,7 +353,7 @@
                 draw();
             });
             countInput.addEventListener("input", function () {
-                resizePopulation();
+                rebuildSample(seeds().read());
                 publish();
                 draw();
             });
@@ -317,10 +369,7 @@
                 }
             });
             document.getElementById("reset-gas").addEventListener("click", function () {
-                particles = [];
-                impacts = [];
-                flash = { left: 0, right: 0, top: 0, bottom: 0 };
-                resizePopulation();
+                rebuildSample(window.StemLab.freshSeed());
                 publish();
                 draw();
             });
@@ -358,7 +407,7 @@
                 window.StemLab.remember("gas-heat", "Cold, then hot", "The same particles sped up as the chamber warmed. Mean speed follows √T.");
                 var hotMean = meanSpeed();
                 var hotTheory = theoryMean();
-                window.StemLab.note("Heated", hot + " K. Theory mean " + hotTheory.toFixed(2) + ". Sample error " + document.getElementById("stat-error").textContent + ".", {
+                window.StemLab.note("Heated", hot + " K. Theory mean " + hotTheory.toFixed(6) + ". Sample error " + document.getElementById("stat-error").textContent + ".", {
                     temperature: temperature(),
                     mean: hotMean,
                     theory: hotTheory,
@@ -376,20 +425,27 @@
             }
         },
         getParams: function () {
-            return { temperature: temperature(), particles: targetCount() };
+            return { temperature: temperature(), particles: targetCount(), seed: seeds().current() };
         },
         getMeta: function () {
+            var stats = speedStats();
             return {
                 temperature: temperature(),
-                meanSpeed: Number(meanSpeed().toFixed(2)),
+                meanSpeed: Number(stats.mean.toFixed(2)),
+                meanSem: Number(stats.sem.toFixed(2)),
+                seed: seeds().current(),
                 pressureIndex: Number(pressureIndex().toFixed(2))
             };
         },
         applyParams: function (params) {
             tempInput.value = String(params.temperature || 300);
             countInput.value = String(params.particles || 220);
-            applyTemperature();
-            resizePopulation();
+            if (params.seed) {
+                rebuildSample(params.seed);
+            } else {
+                applyTemperature();
+                resizePopulation();
+            }
             publish();
             draw();
         }

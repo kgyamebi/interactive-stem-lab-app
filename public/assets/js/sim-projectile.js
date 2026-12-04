@@ -81,13 +81,16 @@
         if (window.StemLab.mirrorRanges) {
             window.StemLab.mirrorRanges();
         }
+        if (window.StemLab.refreshNotebook) {
+            window.StemLab.refreshNotebook();
+        }
         if (window.StemLab.say) {
             if (state.flying) {
                 window.StemLab.say("Still in the air, " + shown.height.toFixed(1) + " m up, and " + shown.distance.toFixed(1) + " m along the ground so far.");
             } else if (state.landed && state.shot) {
-                window.StemLab.say("Landed after " + state.shot.time.toFixed(2) + " s, " + window.StemLab.moment(state.shot.time) + ". It travelled " + state.shot.distance.toFixed(1) + " m, " + window.StemLab.span(state.shot.distance) + ".", true);
+                window.StemLab.say("Landed after " + state.shot.time.toFixed(6) + " s, " + window.StemLab.moment(state.shot.time) + ". It travelled " + state.shot.distance.toFixed(6) + " m, " + window.StemLab.span(state.shot.distance) + ".", true);
             } else {
-                window.StemLab.say("This setup stays up for " + shown.time.toFixed(2) + " s, " + window.StemLab.moment(shown.time) + ", and lands " + shown.distance.toFixed(1) + " m away, " + window.StemLab.span(shown.distance) + ".");
+                window.StemLab.say("This setup stays up for " + shown.time.toFixed(6) + " s, " + window.StemLab.moment(shown.time) + ", and lands " + shown.distance.toFixed(6) + " m away, " + window.StemLab.span(shown.distance) + ".");
             }
         }
     }
@@ -262,18 +265,26 @@
         loop.start();
     }
 
-    function reset() {
-        demoToken += 1;
+    function abandon() {
         state.flying = false;
         state.landed = false;
         state.t = 0;
         state.trail = [];
         state.shot = null;
+        if (loop) {
+            loop.stop();
+        }
+    }
+
+    function reset() {
+        demoToken += 1;
+        abandon();
         state.ghost = null;
         readControls();
         writeOutputs();
         draw();
         loop.stop();
+        announce(true);
     }
 
     function tick(dt) {
@@ -302,9 +313,9 @@
                 var delta = "";
                 if (previousLanding) {
                     var change = state.shot.distance - previousLanding.distance;
-                    delta = " · " + (change >= 0 ? "+" : "") + change.toFixed(4) + " m vs the previous landing";
+                    delta = " · " + (change >= 0 ? "+" : "") + change.toFixed(6) + " m vs the previous landing";
                 }
-                window.StemLab.note("Landed", state.shot.time.toFixed(4) + " s · " + state.shot.distance.toFixed(4) + " m · g " + state.shot.gravity.toFixed(5) + delta, {
+                window.StemLab.note("Landed", state.shot.time.toFixed(6) + " s · " + state.shot.distance.toFixed(6) + " m · g " + state.shot.gravity.toFixed(5) + delta, {
                     distance: state.shot.distance,
                     time: state.shot.time,
                     gravity: state.shot.gravity
@@ -326,7 +337,9 @@
             ["input", "change"].forEach(function (eventName) {
                 [angleInput, velocityInput, gravityInput].forEach(function (input) {
                     input.addEventListener(eventName, function () {
-                        if (!state.flying) {
+                        if (state.flying) {
+                            abandon();
+                        } else {
                             state.shot = null;
                         }
                         readControls();
@@ -365,7 +378,9 @@
             document.querySelectorAll("[data-gravity]").forEach(function (button) {
                 button.addEventListener("click", function () {
                     gravityInput.value = button.getAttribute("data-gravity");
-                    if (!state.flying) {
+                    if (state.flying) {
+                        abandon();
+                    } else {
                         state.shot = null;
                     }
                     readControls();

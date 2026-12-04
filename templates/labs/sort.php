@@ -45,6 +45,10 @@
                 <button class="btn btn-ghost" type="button" id="pause">Pause</button>
                 <button class="btn btn-ghost" type="button" id="step">Step</button>
             </div>
+            <div class="control">
+                <div class="control-label"><label for="sample-seed">Sample seed</label><output id="seed-out" for="sample-seed">1</output></div>
+                <input id="sample-seed" type="number" min="1" max="4294967295" step="1" value="1">
+            </div>
             <div class="btn-row">
                 <button class="btn btn-ghost" type="button" id="shuffle">Shuffle</button>
             </div>
@@ -53,6 +57,7 @@
                 <div><dt>Swaps</dt><dd id="stat-swap">0</dd></div>
                 <div><dt>Status</dt><dd id="stat-status">Ready</dd></div>
             </dl>
+            <p class="hint">The seed redraws this exact row. A finished sort passes when the bars are in order and still the same values.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
                 <summary>How to use this lab</summary>

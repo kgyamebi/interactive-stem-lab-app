@@ -57,8 +57,6 @@ if (!$checked['ok']) {
 }
 $params = $checked['params'];
 $meta = Validator::meta($simulation, is_array($body['meta'] ?? null) ? $body['meta'] : []);
-$results = $simulation === 'projectile'
-    ? Formulas::projectile((float) $params['angle'], (float) $params['velocity'], (float) $params['gravity'])
-    : $meta;
+$results = Formulas::record($simulation, $params) ?? $meta;
 RunRepository::create((int) Auth::id(), $simulation, $params, $results);
 json_response(['run' => ['results' => $results]], 201);

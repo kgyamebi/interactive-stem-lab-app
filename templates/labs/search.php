@@ -48,6 +48,10 @@
                 <button class="btn btn-ghost" type="button" id="pause">Pause</button>
                 <button class="btn btn-ghost" type="button" id="step">Step</button>
             </div>
+            <div class="control">
+                <div class="control-label"><label for="sample-seed">Sample seed</label><output id="seed-out" for="sample-seed">1</output></div>
+                <input id="sample-seed" type="number" min="1" max="4294967295" step="1" value="1">
+            </div>
             <div class="btn-row">
                 <button class="btn btn-ghost" type="button" id="new-array">New array</button>
             </div>
@@ -56,7 +60,7 @@
                 <div><dt>Target</dt><dd id="stat-target">24</dd></div>
                 <div><dt>Status</dt><dd id="stat-status">Ready</dd></div>
             </dl>
-            <p class="hint">Click a bar to use its value as the target. A number that is not in the row shows a full miss.</p>
+            <p class="hint">Click a bar to use its value as the target. A number that is not in the row shows a full miss. The seed redraws this row, and the notebook checks the result with its own scan.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
                 <summary>How to use this lab</summary>

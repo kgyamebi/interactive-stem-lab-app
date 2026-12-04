@@ -162,6 +162,9 @@
         if (window.StemLab.mirrorRanges) {
             window.StemLab.mirrorRanges();
         }
+        if (window.StemLab.refreshNotebook) {
+            window.StemLab.refreshNotebook();
+        }
     }
 
     function draw() {
@@ -344,7 +347,7 @@
                     return;
                 }
                 if (placed) {
-                    window.StemLab.note("Orbit placed", "Radius " + radius.toFixed(2) + ". Speed reset to a circle at that distance.", {
+                    window.StemLab.note("Orbit placed", "Radius " + radius.toFixed(3) + ". Speed reset to a circle at that distance.", {
                         count: planets.length,
                         radius: radius,
                         drift: 0

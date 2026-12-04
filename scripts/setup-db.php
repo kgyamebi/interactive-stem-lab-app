@@ -32,7 +32,14 @@ foreach ($statements as $statement) {
     if ($statement === '') {
         continue;
     }
-    $pdo->exec($statement);
+    try {
+        $pdo->exec($statement);
+    } catch (PDOException $error) {
+        $code = (int) ($error->errorInfo[1] ?? 0);
+        if ($code !== 1060) {
+            throw $error;
+        }
+    }
 }
 
 fwrite(STDOUT, 'Schema is ready (' . count($statements) . " statements).\n");
