@@ -31,7 +31,7 @@ Ten benches are in the app. Five stay on the home page as open demos: projectile
 
 ## The team
 
-Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Three collaborators have write access so they can review and test. Code review for every path stays with the lead (`.github/CODEOWNERS`).
+Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Three collaborators have write access so they can review and test. Their checks are GitHub issues, not extra commits. How that works is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
 
 | Person | GitHub | Role |
 | --- | --- | --- |

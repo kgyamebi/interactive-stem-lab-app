@@ -1,0 +1,19 @@
+name: Bench test
+description: Run a bench and the hand-in.
+title: "Bench test: "
+labels: ["bench-test"]
+assignees: ["fiadzoanthony84-cloud"]
+body:
+  - type: textarea
+    id: path
+    attributes:
+      label: What you ran
+      description: The page, the seal, and the hand-in.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened
+    validations:
+      required: true

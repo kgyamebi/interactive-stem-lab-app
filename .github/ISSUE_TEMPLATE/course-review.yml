@@ -1,0 +1,19 @@
+name: Course review
+description: Can a class follow this week?
+title: "Course review: "
+labels: ["course-review"]
+assignees: ["Kwadwo-Awuah"]
+body:
+  - type: textarea
+    id: week
+    attributes:
+      label: Which week
+      description: Name the week and what a class would do.
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: What a class can follow, and where it stalls
+    validations:
+      required: true
