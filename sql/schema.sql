@@ -1,5 +1,4 @@
--- Interactive STEM Lab
--- MySQL 8+ / MariaDB 10.5+
+
 -- Indexes cover foreign keys, login lookups, and time-ordered history.
 
 SET NAMES utf8mb4;
