@@ -31,13 +31,14 @@ Ten benches are in the app. Five stay on the home page as open demos: projectile
 
 ## The team
 
-Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Two collaborators have write access so they can review and test. Code review for every path stays with the lead (`.github/CODEOWNERS`).
+Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Three collaborators have write access so they can review and test. Code review for every path stays with the lead (`.github/CODEOWNERS`).
 
 | Person | GitHub | Role |
 | --- | --- | --- |
 | Kofi Gyamebi | [kgyamebi](https://github.com/kgyamebi) | Lead. Product, course, and implementation. |
 | Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Collaborator. Reviews whether a class can follow a week. |
 | Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | Collaborator. Tests the benches and the hand-in. |
+| Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | Collaborator. Reads the course and the public pages as a new visitor. |
 
 ## Laboratories
 
