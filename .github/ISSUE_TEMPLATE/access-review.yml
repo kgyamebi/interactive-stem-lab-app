@@ -1,0 +1,18 @@
+name: Access review
+description: Check the access choices and that marked numbers stay in metres.
+title: "Access review: "
+labels: ["access-review"]
+assignees: ["hlodze"]
+body:
+  - type: textarea
+    id: path
+    attributes:
+      label: What you tried
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Whether the page stayed usable, and whether the marked number stayed in metres
+    validations:
+      required: true

@@ -31,7 +31,7 @@ Ten benches are in the app. Five stay on the home page as open demos: projectile
 
 ## The team
 
-Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Three collaborators have write access so they can review and test. Their checks are GitHub issues, not extra commits. How that works is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
+Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Four collaborators have write access so they can review and test. Their checks are GitHub issues, not extra commits. How that works is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
 
 | Person | GitHub | Role |
 | --- | --- | --- |
@@ -39,12 +39,14 @@ Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, an
 | Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Collaborator. Reviews whether a class can follow a week. |
 | Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | Collaborator. Tests the benches and the hand-in. |
 | Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | Collaborator. Reads the course and the public pages as a new visitor. |
+| Selorm Hlodze | [hlodze](https://github.com/hlodze) | Collaborator. Reviews the access choices, and checks that marked numbers stay in metres. |
 
 Their open checks:
 
 - [Course review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/1), assigned to Kwadwo.
 - [Bench test](https://github.com/kgyamebi/interactive-stem-lab-app/issues/2), assigned to Anthony.
 - [Visitor read](https://github.com/kgyamebi/interactive-stem-lab-app/issues/3), assigned to Christabel.
+- [Access review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/4), assigned to Selorm.
 
 ## Laboratories
 

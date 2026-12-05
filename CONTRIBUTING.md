@@ -10,6 +10,7 @@ Every change is reviewed against `.github/CODEOWNERS`. The lead owns every path.
 | Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Whether a class can follow a week. |
 | Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | The benches and the hand-in. |
 | Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | A new visitor's reading of the public pages. |
+| Selorm Hlodze | [hlodze](https://github.com/hlodze) | The access choices, and that marked numbers stay in metres. |
 
 ## What each person records
 
@@ -18,6 +19,7 @@ Work is recorded in GitHub issues, one issue per role. The assignee comments on 
 - Course review uses the "Course review" issue template.
 - A bench test uses the "Bench test" issue template.
 - A visitor read uses the "Visitor read" issue template.
+- An access review uses the "Access review" issue template.
 
 ## Pull requests
 

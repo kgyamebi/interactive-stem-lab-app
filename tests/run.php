@@ -267,7 +267,7 @@ foreach ($sittings as $sitting) {
 check('sittings.twelve_inside_band', $sittingsHold && count($sittingWeeks) === 12);
 $readme = file_get_contents(dirname(__DIR__) . '/README.md');
 $homeSource = file_get_contents(dirname(__DIR__) . '/templates/home.php');
-check('readme.names_the_class', is_string($readme) && str_contains($readme, 'The student') && str_contains($readme, 'The teacher') && str_contains($readme, 'The guest') && str_contains($readme, 'writes the number first') && str_contains($readme, 'Kwadwo-Awuah') && str_contains($readme, 'fiadzoanthony84-cloud') && str_contains($readme, 'ChristabelEyiah') && str_contains($readme, 'Kofi Gyamebi wrote') && str_contains($readme, 'CONTRIBUTING.md'));
+check('readme.names_the_class', is_string($readme) && str_contains($readme, 'The student') && str_contains($readme, 'The teacher') && str_contains($readme, 'The guest') && str_contains($readme, 'writes the number first') && str_contains($readme, 'Kwadwo-Awuah') && str_contains($readme, 'fiadzoanthony84-cloud') && str_contains($readme, 'ChristabelEyiah') && str_contains($readme, 'hlodze') && str_contains($readme, 'Kofi Gyamebi wrote') && str_contains($readme, 'CONTRIBUTING.md'));
 check('page.who_is_served', is_string($homeSource) && str_contains($homeSource, 'Who the bench is for') && str_contains($homeSource, 'The student') && str_contains($homeSource, 'The teacher') && str_contains($homeSource, 'The guest'));
 $syllabus = \StemLab\Catalog::syllabus();
 ob_start();
