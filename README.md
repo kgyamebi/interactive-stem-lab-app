@@ -40,6 +40,12 @@ Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, an
 | Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | Collaborator. Tests the benches and the hand-in. |
 | Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | Collaborator. Reads the course and the public pages as a new visitor. |
 
+Their open checks:
+
+- [Course review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/1), assigned to Kwadwo.
+- [Bench test](https://github.com/kgyamebi/interactive-stem-lab-app/issues/2), assigned to Anthony.
+- [Visitor read](https://github.com/kgyamebi/interactive-stem-lab-app/issues/3), assigned to Christabel.
+
 ## Laboratories
 
 | Lab | Controls | What you see |
