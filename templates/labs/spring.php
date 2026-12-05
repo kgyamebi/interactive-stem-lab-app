@@ -44,7 +44,7 @@
                 <div><dt>Energy now</dt><dd id="stat-live">0.00 J</dd></div>
                 <div><dt>Status</dt><dd id="stat-status">Ready</dd></div>
             </dl>
-            <p class="formula">T = 2π √(m / k). Energy = ½ k A². Ideal spring, Hooke’s law, no friction. The period does not change when the amplitude changes.</p>
+            <p class="formula">T = 2π √(m / k). Energy = ½ k A². Ideal spring, Hooke’s law, no friction.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
                 <summary>How to use this lab</summary>

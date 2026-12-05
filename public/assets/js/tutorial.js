@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    var KEY = "stem_lab_tour_completed";
+    var KEY = "stem_lab_tour_v2";
     var SVG = "http://www.w3.org/2000/svg";
     var XHTML = "http://www.w3.org/1999/xhtml";
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,11 +37,16 @@
         if (document.body.classList.contains("home")) {
             return "home";
         }
-        var lab = document.body.dataset.lab || "";
-        if (lab === "projectile" || lab === "orbital" || lab === "gas" || lab === "sort" || lab === "search") {
-            return lab;
+        if (document.body.classList.contains("course")) {
+            return "course";
         }
-        return "";
+        if (document.body.classList.contains("class-page")) {
+            return "class";
+        }
+        if (document.body.classList.contains("page-room")) {
+            return "room";
+        }
+        return document.body.dataset.lab || "";
     }
 
     function loadSeen() {
@@ -130,7 +135,7 @@
         return [
             {
                 title: "Start here",
-                body: "Change gravity, mass, temperature, or the algorithm. The model moves while you watch.",
+                body: "Five laboratories run with no account. The mechanics course is twelve weeks on six of those benches, and it keeps the measured figures closed until you seal a prediction.",
                 nodes: function () { return list(document.querySelector(".hero-center")); }
             },
             {
@@ -141,7 +146,89 @@
                 focus: "lab-filter",
                 allowHomeKeys: true
             },
+            {
+                title: "The twelve weeks",
+                body: "Each week names a band the opening controls miss. The common miss is not written on this list. You meet the choices on the bench, and you seal one before the figures open.",
+                nodes: function () { return list(document.getElementById("course-title") ? document.getElementById("course-title").closest("section") : null); }
+            },
+            doorStep(),
             last
+        ];
+    }
+
+    function doorStep() {
+        return {
+            title: "Play or Course",
+            body: "Play keeps the picture and hides the formula, the seal, and the notebook. Course asks for an idea and a number. The measured figures stay closed until you seal them.",
+            nodes: function () { return list(document.getElementById("door-play"), document.getElementById("door-course")); }
+        };
+    }
+
+    function courseSteps() {
+        return [
+            {
+                title: "Twelve weeks",
+                body: "Each card names the task and the band. It does not name the common miss. That choice waits on the bench.",
+                nodes: function () { return list(document.querySelector(".course-list")); }
+            },
+            {
+                title: "Open one week",
+                body: "A week opens its bench with the course door on. Seal an idea and a number before the measured figures appear.",
+                nodes: function () { return list(document.querySelector(".course-list a")); }
+            },
+            doorStep()
+        ];
+    }
+
+    function classSteps() {
+        var steps = [
+            {
+                title: "Open or join",
+                body: "A teacher opens a class and shares a six-letter code. A student joins with that code. The same formula the notebook checks is the one the server marks.",
+                nodes: function () { return list(document.getElementById("class-name"), document.getElementById("join-code")); }
+            }
+        ];
+        var post = document.querySelector(".post-course");
+        if (post) {
+            steps.push({
+                title: "Post the twelve weeks",
+                body: "One action posts every week: the band, the course door, and the quantity the server will mark. Pressing it again does not add a second copy.",
+                nodes: function () { return list(post); }
+            });
+        }
+        var record = document.querySelector(".marking-record");
+        if (record) {
+            steps.push({
+                title: "The marking record",
+                body: "Seals, ideas, hand-ins, and refusals are listed here. A later sitting counts only when the same student already has a first one. A first idea is not yet a change in thinking.",
+                nodes: function () { return list(record.closest("section") || record); }
+            });
+        }
+        return steps;
+    }
+
+    function roomSteps() {
+        var board = document.getElementById("room");
+        if (board) {
+            return [
+                {
+                    title: "The live board",
+                    body: "This is the class, projected. It shows who is closest to the posted band. Names can be hidden from the room while the teacher still sees them.",
+                    nodes: function () { return list(board); }
+                },
+                {
+                    title: "The job on the board",
+                    body: "The line above the board is the assignment the class is working. It updates while the room stays open.",
+                    nodes: function () { return list(document.getElementById("room-task"), document.querySelector(".page-head")); }
+                }
+            ];
+        }
+        return [
+            {
+                title: "Project a class",
+                body: "Enter the six-letter join code. The board is the same class the students hand in to.",
+                nodes: function () { return list(document.getElementById("room-code")); }
+            }
         ];
     }
 
@@ -191,6 +278,41 @@
                 nodes: function () { return list(controlOf("algorithm"), controlOf("speed")); },
                 acts: [{ id: "algorithm", event: "change" }, { id: "speed", event: "input" }],
                 focus: "algorithm"
+            },
+            slope: {
+                title: "Tip the incline",
+                body: "Drag the incline. The distance along the slope is the landing this bench can mark. The flat-ground range is a different length.",
+                nodes: function () { return list(controlOf("incline")); },
+                acts: [{ id: "incline", event: "input" }],
+                focus: "incline"
+            },
+            bounce: {
+                title: "Choose the bounce",
+                body: "Drag the restitution. The next apex and the one after it are what a course week can ask you to seal.",
+                nodes: function () { return list(controlOf("restitution")); },
+                acts: [{ id: "restitution", event: "input" }],
+                focus: "restitution"
+            },
+            energy: {
+                title: "Change the toss",
+                body: "Drag the upward speed. The total and the apex are separate quantities, and a week marks only the one it names.",
+                nodes: function () { return list(controlOf("speed")); },
+                acts: [{ id: "speed", event: "input" }],
+                focus: "speed"
+            },
+            spring: {
+                title: "Change the spring",
+                body: "Drag the stiffness. A week may mark the period, or the energy stored in the pull. Those are different numbers.",
+                nodes: function () { return list(controlOf("stiffness")); },
+                acts: [{ id: "stiffness", event: "input" }],
+                focus: "stiffness"
+            },
+            collision: {
+                title: "Set the meeting",
+                body: "Drag a mass or the restitution. The marked number is the second speed. The week says which meeting you are aiming at.",
+                nodes: function () { return list(controlOf("m1"), controlOf("restitution")); },
+                acts: [{ id: "restitution", event: "input" }],
+                focus: "restitution"
             }
         };
         var view = {
@@ -220,18 +342,94 @@
             orbital: "Count, speed, and radius follow the planet you select.",
             gas: "Mean speed and the pressure index rise and fall with the chamber.",
             sort: "Comparisons and swaps count what the algorithm just did.",
-            search: "Checks and the target update as the search runs."
+            search: "Checks and the target update as the search runs.",
+            slope: "Range along the slope, and the gap against flat ground, follow the incline.",
+            bounce: "The next apex and the second apex follow the restitution.",
+            energy: "The total and the apex follow the toss.",
+            spring: "Period and stored energy follow the mass, the stiffness, and the pull.",
+            collision: "The second speed follows the two masses and the restitution."
         };
-        return [
-            Object.assign({}, stage, view[id]),
-            hands[id],
-            Object.assign({}, readouts, { body: telemetry[id] }),
-            keep
-        ];
+        var viewExtra = {
+            slope: {
+                title: "The shell meets the slope",
+                body: "The incline is part of the flight. Launch sends the shell until it meets that line."
+            },
+            bounce: {
+                title: "The drop and the rebound",
+                body: "The ball falls and returns. The dashed line is the next apex the bench can mark."
+            },
+            energy: {
+                title: "Two parts of one toss",
+                body: "Kinetic and potential trade as the ball rises. The week tells you which of those numbers to seal."
+            },
+            spring: {
+                title: "One oscillation",
+                body: "The mass moves about the rest point. Period and stored energy are both on the bench, and a week marks only one of them."
+            },
+            collision: {
+                title: "Two masses on a line",
+                body: "They meet once. The second speed is the quantity a course week marks."
+            }
+        };
+        var sealedCopy = document.body.classList.contains("await-seal")
+            ? "These figures stay closed until you seal a prediction. The picture is already on the bench."
+            : (telemetry[id] || "These readouts are the same quantities the canvas is drawing.");
+        var steps = [Object.assign({}, stage, view[id] || viewExtra[id] || { title: "The bench", body: "The picture and the controls are the same model." })];
+        steps.push(doorStep());
+        var idea = document.getElementById("idea-box");
+        if (idea && !idea.hidden) {
+            steps.push({
+                title: "Commit to an idea",
+                body: "Pick the sentence you believe. The buttons are the choices. None of them is marked as the answer.",
+                nodes: function () { return list(idea); }
+            });
+        }
+        var seal = document.getElementById("seal-prediction");
+        if (seal) {
+            steps.push({
+                title: "Seal, then the mark opens",
+                body: "Type the quantity this week asks for, then press Seal prediction. Until that seal, the measured figures stay off the page. After it, the bench shows its number and where the model breaks.",
+                nodes: function () { return list(document.getElementById("predict"), seal); }
+            });
+        }
+        if (hands[id]) {
+            steps.push(hands[id]);
+        }
+        steps.push(Object.assign({}, readouts, { body: sealedCopy }));
+        var broken = document.getElementById("model-break");
+        if (broken) {
+            steps.push({
+                title: "Where the model breaks",
+                body: "After the seal, this line compares the closed form with a second reading. The mark stays the closed form the week named.",
+                nodes: function () { return list(broken); }
+            });
+        }
+        var bar = document.getElementById("class-bar");
+        if (bar && !bar.hidden) {
+            steps.push({
+                title: "Hand the bench in",
+                body: "Hand in sends the sealed number to the class. The server computes the mark again and refuses a number that does not match the formula.",
+                nodes: function () { return list(bar); }
+            });
+        }
+        steps.push(keep);
+        return steps;
     }
 
     function stepsFor(id) {
-        return id === "home" ? homeSteps() : labSteps(id);
+        if (id === "home") {
+            return homeSteps();
+        }
+        if (id === "course") {
+            return courseSteps();
+        }
+        if (id === "class") {
+            return classSteps();
+        }
+        if (id === "room") {
+            return roomSteps();
+        }
+        return labSteps(id);
     }
 
     function ensure() {

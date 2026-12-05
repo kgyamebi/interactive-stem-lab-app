@@ -542,6 +542,16 @@
         return round6(Math.max(0, x));
     }
 
+    function paintLimit() {
+        var el = document.getElementById("model-limit");
+        if (!el) {
+            return;
+        }
+        var assume = el.getAttribute("data-assume") || "";
+        var full = el.getAttribute("data-full") || "";
+        el.textContent = awaitingSeal() && assume !== "" ? assume : (full || assume);
+    }
+
     function paintBreak() {
         var el = document.getElementById("model-break");
         if (!el) {
@@ -653,6 +663,7 @@
             paintSense();
         }
         paintBreak();
+        paintLimit();
         mountIdeas();
         var live = document.getElementById("live");
         if (waiting && live && /\d+\.\d{3,}/.test(live.textContent)) {

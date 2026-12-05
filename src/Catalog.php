@@ -135,19 +135,19 @@ final class Catalog
             ['week' => 2, 'lab' => 'projectile', 'door' => 'course', 'metric' => 'distance', 'unit' => 'm', 'band_min' => 100.0, 'band_max' => 110.0, 'idea' => 'past', 'title' => 'A measured throw', 'summary' => 'Predict the distance, then land between 100 m and 110 m.', 'objective' => 'Commit to a distance before the bench reports one.', 'miss' => 'Past 45°, a steeper aim lands shorter.', 'check' => 'The sealed number is the one the residual uses. The opening throw is short of the band.', 'mark' => 'Seal the idea and the prediction, then land between 100 m and 110 m.', 'href' => '/simulations/projectile.php?week=2'],
             ['week' => 3, 'lab' => 'slope', 'door' => 'course', 'metric' => 'range', 'unit' => 'm', 'band_min' => 40.0, 'band_max' => 50.0, 'idea' => 'different', 'title' => 'Up the slope', 'summary' => 'Land between 40 m and 50 m along the incline.', 'objective' => 'Measure the landing along the slope, not along the ground.', 'miss' => 'The flat-ground range is a different length.', 'check' => 'Seal the along-slope distance. The opening incline is outside the band.', 'mark' => 'Seal a prediction, then land between 40 m and 50 m along the slope.', 'href' => '/simulations/slope.php?week=3'],
             ['week' => 4, 'lab' => 'slope', 'door' => 'course', 'metric' => 'gap', 'unit' => 'm', 'band_min' => -8.0, 'band_max' => -4.0, 'idea' => 'gap', 'title' => 'Slope against flat ground', 'summary' => 'Make the gap between the slope landing and the flat one fall between −8 m and −4 m.', 'objective' => 'Hand in the gap, which is the slope landing minus the flat landing.', 'miss' => 'The gap is not the landing itself.', 'check' => 'Seal the gap. The opening gap is outside the band.', 'mark' => 'Seal a prediction for the gap, then bring it between −8 m and −4 m.', 'href' => '/simulations/slope.php?week=4'],
-            ['week' => 5, 'lab' => 'bounce', 'door' => 'course', 'metric' => 'next_height', 'unit' => 'm', 'band_min' => 1.5, 'band_max' => 2.5, 'idea' => 'square', 'title' => 'A springy bounce', 'summary' => 'Bring the next apex between 1.5 m and 2.5 m.', 'objective' => 'Predict the next apex from the square of the restitution.', 'miss' => 'The bounce does not lose height in proportion to e. It loses it in proportion to e².', 'check' => 'Seal the next apex. The opening restitution is outside the band.', 'mark' => 'Seal a prediction for the next apex, then put it between 1.5 m and 2.5 m.', 'href' => '/simulations/bounce.php?week=5'],
-            ['week' => 6, 'lab' => 'bounce', 'door' => 'course', 'metric' => 'second_height', 'unit' => 'm', 'band_min' => 0.4, 'band_max' => 0.6, 'idea' => 'quarter', 'title' => 'A dead bounce', 'summary' => 'Bring the second apex between 0.4 m and 0.6 m.', 'objective' => 'See the square of the restitution apply again to the second apex.', 'miss' => 'Half the restitution is not half the height.', 'check' => 'Seal the second apex. The opening bounce is outside the band.', 'mark' => 'Seal a prediction for the second apex, then put it between 0.4 m and 0.6 m.', 'href' => '/simulations/bounce.php?week=6'],
-            ['week' => 7, 'lab' => 'energy', 'door' => 'course', 'metric' => 'total', 'unit' => 'J', 'band_min' => 20.0, 'band_max' => 30.0, 'idea' => 'stays', 'title' => 'The total', 'summary' => 'Set a total between 20 J and 30 J.', 'objective' => 'Predict the total, and see the two parts trade without changing it.', 'miss' => 'A higher toss does not create energy.', 'check' => 'Seal the total. The opening toss is outside the band.', 'mark' => 'Seal a prediction for the total, then set it between 20 J and 30 J.', 'href' => '/simulations/energy.php?week=7'],
-            ['week' => 8, 'lab' => 'energy', 'door' => 'course', 'metric' => 'apex', 'unit' => 'm', 'band_min' => 8.0, 'band_max' => 10.0, 'idea' => 'weight', 'title' => 'The top of the toss', 'summary' => 'Put the frictionless apex between 8 m and 10 m.', 'objective' => 'Find the height where the kinetic part is zero.', 'miss' => 'The ball is not weightless at the top. Its vertical speed is zero.', 'check' => 'Seal that height. The opening toss is outside the band.', 'mark' => 'Seal a prediction for the apex, then put it between 8 m and 10 m.', 'href' => '/simulations/energy.php?week=8'],
+            ['week' => 5, 'lab' => 'bounce', 'door' => 'course', 'metric' => 'next_height', 'unit' => 'm', 'band_min' => 1.5, 'band_max' => 2.5, 'idea' => 'square', 'title' => 'A springy bounce', 'summary' => 'Bring the next apex between 1.5 m and 2.5 m.', 'objective' => 'Predict the next apex.', 'miss' => 'The bounce does not lose height in proportion to e. It loses it in proportion to e².', 'check' => 'Seal the next apex. The opening restitution is outside the band.', 'mark' => 'Seal a prediction for the next apex, then put it between 1.5 m and 2.5 m.', 'href' => '/simulations/bounce.php?week=5'],
+            ['week' => 6, 'lab' => 'bounce', 'door' => 'course', 'metric' => 'second_height', 'unit' => 'm', 'band_min' => 0.4, 'band_max' => 0.6, 'idea' => 'quarter', 'title' => 'A dead bounce', 'summary' => 'Bring the second apex between 0.4 m and 0.6 m.', 'objective' => 'Predict the second apex.', 'miss' => 'Half the restitution is not half the height.', 'check' => 'Seal the second apex. The opening bounce is outside the band.', 'mark' => 'Seal a prediction for the second apex, then put it between 0.4 m and 0.6 m.', 'href' => '/simulations/bounce.php?week=6'],
+            ['week' => 7, 'lab' => 'energy', 'door' => 'course', 'metric' => 'total', 'unit' => 'J', 'band_min' => 20.0, 'band_max' => 30.0, 'idea' => 'stays', 'title' => 'The total', 'summary' => 'Set a total between 20 J and 30 J.', 'objective' => 'Predict the total of the toss.', 'miss' => 'A higher toss does not create energy.', 'check' => 'Seal the total. The opening toss is outside the band.', 'mark' => 'Seal a prediction for the total, then set it between 20 J and 30 J.', 'href' => '/simulations/energy.php?week=7'],
+            ['week' => 8, 'lab' => 'energy', 'door' => 'course', 'metric' => 'apex', 'unit' => 'm', 'band_min' => 8.0, 'band_max' => 10.0, 'idea' => 'weight', 'title' => 'The top of the toss', 'summary' => 'Put the frictionless apex between 8 m and 10 m.', 'objective' => 'Predict the height of the apex.', 'miss' => 'The ball is not weightless at the top. Its vertical speed is zero.', 'check' => 'Seal that height. The opening toss is outside the band.', 'mark' => 'Seal a prediction for the apex, then put it between 8 m and 10 m.', 'href' => '/simulations/energy.php?week=8'],
             ['week' => 9, 'lab' => 'spring', 'door' => 'course', 'metric' => 'period', 'unit' => 's', 'band_min' => 2.0, 'band_max' => 2.5, 'idea' => 'slower', 'title' => 'One swing', 'summary' => 'Make the period fall between 2.0 s and 2.5 s.', 'objective' => 'Predict the period from the mass and the stiffness.', 'miss' => 'A heavier mass swings more slowly, not faster.', 'check' => 'Seal the period. The opening mass and stiffness are outside the band.', 'mark' => 'Seal a prediction for the period, then put it between 2.0 s and 2.5 s.', 'href' => '/simulations/spring.php?week=9'],
-            ['week' => 10, 'lab' => 'spring', 'door' => 'course', 'metric' => 'stored', 'unit' => 'J', 'band_min' => 3.0, 'band_max' => 5.0, 'idea' => 'alone', 'title' => 'A wider pull', 'summary' => 'Store between 3 J and 5 J without treating the period as the mark.', 'objective' => 'Show that a wider pull changes the energy and leaves the period alone.', 'miss' => 'A wider pull is not a slower swing.', 'check' => 'Seal the stored energy. The opening pull is outside the band.', 'mark' => 'Seal a prediction for the stored energy, then put it between 3 J and 5 J.', 'href' => '/simulations/spring.php?week=10'],
+            ['week' => 10, 'lab' => 'spring', 'door' => 'course', 'metric' => 'stored', 'unit' => 'J', 'band_min' => 3.0, 'band_max' => 5.0, 'idea' => 'alone', 'title' => 'A wider pull', 'summary' => 'Store between 3 J and 5 J.', 'objective' => 'Predict the energy stored at this pull.', 'miss' => 'A wider pull is not a slower swing.', 'check' => 'Seal the stored energy. The opening pull is outside the band.', 'mark' => 'Seal a prediction for the stored energy, then put it between 3 J and 5 J.', 'href' => '/simulations/spring.php?week=10'],
             ['week' => 11, 'lab' => 'collision', 'door' => 'course', 'metric' => 'v2', 'unit' => 'm/s', 'band_min' => 3.5, 'band_max' => 4.5, 'idea' => 'swap', 'title' => 'An even exchange', 'summary' => 'Send the second mass off between 3.5 m/s and 4.5 m/s.', 'objective' => 'Predict the second speed when the masses match and the restitution is 1.', 'miss' => 'The speeds swap. The momentum does not.', 'check' => 'Seal the second speed. The opening masses are outside the band.', 'mark' => 'Seal a prediction for the second speed, then put it between 3.5 m/s and 4.5 m/s.', 'href' => '/simulations/collision.php?week=11'],
-            ['week' => 12, 'lab' => 'collision', 'door' => 'course', 'metric' => 'v2', 'unit' => 'm/s', 'band_min' => 1.2, 'band_max' => 1.6, 'idea' => 'keeps', 'title' => 'They stick', 'summary' => 'Make the shared speed fall between 1.2 m/s and 1.6 m/s.', 'objective' => 'Predict the one shared speed when the restitution is 0.', 'miss' => 'Sticking is not a loss of momentum. It is a loss of the relative speed.', 'check' => 'Seal that shared speed. The opening restitution is outside the band.', 'mark' => 'Seal a prediction for the shared speed, then put it between 1.2 m/s and 1.6 m/s.', 'href' => '/simulations/collision.php?week=12'],
+            ['week' => 12, 'lab' => 'collision', 'door' => 'course', 'metric' => 'v2', 'unit' => 'm/s', 'band_min' => 1.2, 'band_max' => 1.6, 'idea' => 'keeps', 'title' => 'They stick', 'summary' => 'Make the shared speed fall between 1.2 m/s and 1.6 m/s.', 'objective' => 'Predict the speed the two masses share.', 'miss' => 'Sticking is not a loss of momentum. It is a loss of the relative speed.', 'check' => 'Seal that shared speed. The opening restitution is outside the band.', 'mark' => 'Seal a prediction for the shared speed, then put it between 1.2 m/s and 1.6 m/s.', 'href' => '/simulations/collision.php?week=12'],
         ];
     }
 
     /**
-     * The course list. It names the band and the miss. It does not name the opening result.
+     * The course list. It names the band and the task. The miss stays off this list.
      */
     public static function publicText(): string
     {
@@ -165,11 +165,10 @@ final class Catalog
     {
         return 'Week ' . $week['week'] . '. ' . $week['title'] . '. ' . $week['summary']
             . ' Aim: ' . $week['objective']
-            . ' A common miss: ' . $week['miss']
             . ' Check: ' . $week['check']
             . ' Mark: ' . $week['mark']
             . ' Band: ' . self::bandPhrase($week) . '.'
-            . ' Model: ' . self::limits((string) $week['lab']);
+            . ' Model: ' . self::assume((string) $week['lab']);
     }
 
     /**
@@ -195,7 +194,7 @@ final class Catalog
         return match ($id) {
             'projectile' => 'A second flight is waiting. It adds linear drag and drops the vacuum assumption. The mark stays the closed form.',
             'slope' => 'The flat landing and the slope landing are compared after the seal. Drag is a different flight. The mark stays the closed form.',
-            'bounce' => 'e times the drop and e² times the drop are compared after the seal. The mark stays the closed form.',
+            'bounce' => 'A second comparison of the same drop is waiting. The mark stays the closed form.',
             'energy' => 'A toss that loses kinetic energy on the way up is a different apex. The mark keeps the frictionless total.',
             'spring' => 'The period at two pulls, and the energy those pulls store, wait for the seal. The mark stays the closed form.',
             'collision' => 'Kinetic energy before and after, including a sticking collision, waits for the seal. The mark is the second speed.',
@@ -218,6 +217,23 @@ final class Catalog
     {
         $text = number_format($value, 1, '.', '');
         return rtrim(rtrim($text, '0'), '.');
+    }
+
+    public static function assume(string $id): string
+    {
+        return match ($id) {
+            'projectile' => 'Vacuum, flat ground, and constant g. No drag, no spin, and no moving air.',
+            'slope' => 'A straight incline, vacuum, and constant g.',
+            'bounce' => 'No air resistance, and the floor does not move.',
+            'energy' => 'No friction, and g is constant.',
+            'spring' => 'Hooke’s law, an ideal spring, and no friction.',
+            'collision' => 'One straight line and no friction.',
+            'gas' => 'A seeded two-dimensional sample. Wall impulse is not a pressure in pascals.',
+            'orbital' => 'Point masses and an inverse-square force. The bench steps the motion with Velocity Verlet.',
+            'sort' => 'The counts are comparisons and swaps for this list and this seed.',
+            'search' => 'The count is checks on this row and this target.',
+            default => '',
+        };
     }
 
     public static function limits(string $id): string

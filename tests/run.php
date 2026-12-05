@@ -155,6 +155,16 @@ foreach ($leaks as $leak) {
     }
 }
 check('public.hides_opening_results', $leaked === false && is_string($coursePage) && !str_contains($coursePage, 'stem_opening') && is_string($homePage) && !str_contains($homePage, 'stem_opening'));
+$spoilers = ['A common miss', 'Past 45°', 'land the same distance', 'e²', 'does not depend on amplitude', 'swings more slowly', 'The speeds swap', 'weightless', 'square of the restitution', 'leaves the period alone'];
+$spoiled = false;
+foreach ($spoilers as $spoiler) {
+    if (str_contains($publicCourse, $spoiler)) {
+        $spoiled = true;
+    }
+}
+check('public.hides_miss', $spoiled === false && !str_contains(\StemLab\Catalog::assume('bounce'), 'e²') && str_contains(\StemLab\Catalog::limits('bounce'), 'e²'));
+$tour = file_get_contents(dirname(__DIR__) . '/public/assets/js/tutorial.js');
+check('tour.covers_course', is_string($tour) && str_contains($tour, 'Seal, then the mark opens') && str_contains($tour, 'Twelve weeks') && str_contains($tour, 'Post the twelve weeks') && str_contains($tour, 'slope'));
 $g = 9.80665;
 $openings = [
     1 => \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance'],

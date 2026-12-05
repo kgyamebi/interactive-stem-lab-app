@@ -56,7 +56,8 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
     <p class="wonder-plain" id="plain"><?= e($wonder['idle']) ?></p>
     <p class="wonder-why"><?= e($wonder['why']) ?></p>
     <?php $limits = \StemLab\Catalog::limits((string) $lab['id']); ?>
-    <?php if ($limits !== ''): ?><p class="hint" id="model-limit"><?= e($limits) ?></p><?php endif; ?>
+    <?php $assume = \StemLab\Catalog::assume((string) $lab['id']); ?>
+    <?php if ($limits !== '' || $assume !== ''): ?><p class="hint" id="model-limit" data-assume="<?= e($assume) ?>" data-full="<?= e($limits) ?>"><?= e($assume !== '' ? $assume : $limits) ?></p><?php endif; ?>
     <?php $breakPlain = \StemLab\Catalog::breakPlain((string) $lab['id']); ?>
     <?php if ($breakPlain !== ''): ?><p class="hint" id="model-break" data-plain="<?= e($breakPlain) ?>"><?= e($breakPlain) ?></p><?php endif; ?>
     <p class="bench-mark is-wait" id="bench-mark">The check starts with the first reading.</p>

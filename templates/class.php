@@ -67,7 +67,7 @@ $format = static function (mixed $value): string {
             · <a href="/class.php?download=classroom&amp;class=<?= e((string) $class['id']) ?>">Classroom email file</a>
         </p>
         <?php $record = is_array($class['events'] ?? null) ? $class['events'] : ['counts' => [], 'rows' => []]; ?>
-        <h3>Marking record</h3>
+        <h3 class="marking-record">Marking record</h3>
         <p class="hint">This is the record of seals, ideas, hand-ins, and refusals. A matching idea scores the question that was asked. It shows a change in thinking only when the same student has a first sitting and a later one.</p>
         <?php
         $laterSittings = 0;
@@ -105,7 +105,7 @@ $format = static function (mixed $value): string {
                 </table>
             </div>
         <?php endif; ?>
-        <form method="post" action="/class.php">
+        <form class="post-course" method="post" action="/class.php">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="course">
             <input type="hidden" name="class_id" value="<?= e((string) $class['id']) ?>">

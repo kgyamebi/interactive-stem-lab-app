@@ -3,9 +3,9 @@
     <canvas id="sky" class="sky" aria-hidden="true"></canvas>
     <div class="home-aurora" aria-hidden="true"></div>
     <section class="hero-center">
-        <p class="eyebrow">Five live laboratories</p>
+        <p class="eyebrow">Twelve weeks, five open laboratories</p>
         <h1>The experiment<br><em>answers back.</em></h1>
-        <p class="lede">Change one thing and the model answers. If the formulas are new, start with a spectacle and read the sentence under the picture.</p>
+        <p class="lede">Change one thing and the model answers. In the course, the measured figures stay closed until you seal a prediction.</p>
         <p class="sky-live" id="sky-caption" aria-hidden="true"><span class="sky-dot"></span><span>A shell under gravity</span></p>
         <div class="btn-row">
             <a class="btn btn-primary" href="/simulations/projectile.php">Start with motion</a>
@@ -64,7 +64,7 @@
 </section>
 
 <section class="proof" aria-label="What the bench includes">
-    <div><strong>5</strong><span>Live laboratories</span></div>
+    <div><strong>12</strong><span>Course weeks, each with a band</span></div>
     <div><strong>60</strong><span>Frames a second on the canvas</span></div>
     <div><strong>1</strong><span>Bench for presets and run history</span></div>
     <div><strong>0</strong><span>Account required to try a lab</span></div>

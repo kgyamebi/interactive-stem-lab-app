@@ -161,6 +161,7 @@ foreach (ClassRepository::owned($uid) as $class) {
 }
 
 View::render('class', [
+    'bodyClass' => 'class-page',
     'title' => 'Class',
     'description' => 'Open a class, post a job, and collect one notebook from each student.',
     'robots' => 'noindex, nofollow',
