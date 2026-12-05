@@ -1194,18 +1194,33 @@
         return null;
     }
 
+    function closedWord() {
+        return window.StemLab && StemLab.t ? StemLab.t("closedMark", "Closed") : "Closed";
+    }
+
     function holdNode(el) {
         if (!el || !awaitingSeal()) {
             return;
         }
         var text = el.textContent || "";
+        var box = !!el.closest(".readouts");
+        var placeholder = box ? closedWord() : "";
+        if (el.getAttribute("data-held") === "1") {
+            if (text !== placeholder) {
+                el.textContent = placeholder;
+            }
+            return;
+        }
         if (!/\d+\.\d{3,}/.test(text)) {
             return;
         }
         if (heldText(el) === null) {
             heldMarks.push({ el: el, text: text });
         }
-        el.textContent = "";
+        el.textContent = placeholder;
+        if (box) {
+            el.setAttribute("data-held", "1");
+        }
     }
 
     function holdMarks() {
@@ -1217,8 +1232,9 @@
 
     function releaseMarks() {
         heldMarks.forEach(function (row) {
-            if (row.el && row.el.isConnected && row.el.textContent === "") {
+            if (row.el && row.el.isConnected && (row.el.textContent === "" || row.el.getAttribute("data-held") === "1")) {
                 row.el.textContent = row.text;
+                row.el.removeAttribute("data-held");
             }
         });
         heldMarks = [];

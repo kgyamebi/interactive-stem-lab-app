@@ -960,6 +960,14 @@ body.door-course.await-seal #sensitivity {
     text-shadow: none;
     user-select: none;
 }
+body.door-course.await-seal .readouts dd#stat-status {
+    color: var(--text);
+    user-select: text;
+}
+body.door-course.await-seal .readouts dd[data-held="1"] {
+    color: var(--muted);
+    user-select: text;
+}
 body.door-course.await-seal #trial-log {
     display: none;
 }
