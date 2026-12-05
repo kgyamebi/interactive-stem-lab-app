@@ -25,14 +25,27 @@ $notice = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     Csrf::requireValid();
     $targetId = (int) ($_POST['user_id'] ?? 0);
-    $active = (string) ($_POST['active'] ?? '') === '1';
     $target = UserRepository::findById($targetId);
-    if ($target === null || $targetId === (int) Auth::id() || (!$active && ($target['role_slug'] ?? '') === 'admin' && UserRepository::countActiveAdmins() <= 1)) {
+    $role = (string) ($_POST['role'] ?? '');
+    if ($target === null || $targetId === (int) Auth::id()) {
         $notice = 'That change could not be saved.';
+    } elseif ($role !== '') {
+        $demotesLastAdmin = ($target['role_slug'] ?? '') === 'admin' && $role !== 'admin' && UserRepository::countActiveAdmins() <= 1;
+        if ($demotesLastAdmin || !UserRepository::setRole($targetId, $role)) {
+            $notice = 'That change could not be saved.';
+        } else {
+            flash('Role updated.');
+            redirect('/admin.php');
+        }
     } else {
-        UserRepository::setActive($targetId, $active);
-        flash($active ? 'Member activated.' : 'Member deactivated.');
-        redirect('/admin.php');
+        $active = (string) ($_POST['active'] ?? '') === '1';
+        if (!$active && ($target['role_slug'] ?? '') === 'admin' && UserRepository::countActiveAdmins() <= 1) {
+            $notice = 'That change could not be saved.';
+        } else {
+            UserRepository::setActive($targetId, $active);
+            flash($active ? 'Member activated.' : 'Member deactivated.');
+            redirect('/admin.php');
+        }
     }
 }
 

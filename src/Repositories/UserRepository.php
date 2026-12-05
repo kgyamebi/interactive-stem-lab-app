@@ -82,6 +82,22 @@ final class UserRepository
         ]);
     }
 
+    public static function setRole(int $id, string $slug): bool
+    {
+        if (!in_array($slug, ['student', 'teacher', 'admin'], true)) {
+            return false;
+        }
+        $role = Database::one('SELECT id FROM roles WHERE slug = :slug', ['slug' => $slug]);
+        if ($role === null) {
+            return false;
+        }
+        Database::execute(
+            'UPDATE users SET role_id = :role_id WHERE id = :id',
+            ['role_id' => (int) $role['id'], 'id' => $id]
+        );
+        return true;
+    }
+
     public static function countActiveAdmins(): int
     {
         $row = Database::one(

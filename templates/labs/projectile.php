@@ -51,7 +51,7 @@
                 <div><dt>Distance</dt><dd id="stat-range">0.00 m</dd></div>
                 <div><dt>Status</dt><dd id="stat-status">Ready</dd></div>
             </dl>
-            <p class="formula">t = 2 v sinθ / g &nbsp;·&nbsp; h = v² sin²θ / 2g &nbsp;·&nbsp; R = v² sin(2θ) / g. Vacuum, flat ground, constant g. Earth uses standard gravity, 9.80665 m/s². The figures are that closed form, to a micrometre and a microsecond.</p>
+            <p class="formula">t = 2 v sinθ / g &nbsp;·&nbsp; h = v² sin²θ / 2g &nbsp;·&nbsp; R = v² sin(2θ) / g. Vacuum, flat ground, constant g. Earth uses standard gravity, 9.80665 m/s². The figures are that closed form.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
                 <summary>How to use this lab</summary>

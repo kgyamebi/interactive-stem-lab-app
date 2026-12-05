@@ -2,13 +2,13 @@
 <header class="page-head">
     <p class="eyebrow">Mechanics</p>
     <h1>One course, twelve weeks</h1>
-    <p class="lede">Two passes over the same six benches. The notebook beside each one recomputes the formula on its own and says whether the reading agrees.</p>
+    <p class="lede">Two passes over the same six benches. Each week has a band the opening controls miss. The measured digits stay closed until the prediction is sealed.</p>
 </header>
 <ol class="course-list">
     <?php foreach ($syllabus as $week): ?>
         <li>
             <a href="<?= e((string) $week['href']) ?>">
-                <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span><?= e((string) $week['summary']) ?> <?= e(stem_opening((string) $week['lab'])) ?></span></span>
+                <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span><?= e(\StemLab\Catalog::weekPublic($week)) ?></span></span>
                 <span class="course-week">Open</span>
             </a>
         </li>

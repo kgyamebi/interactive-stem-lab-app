@@ -259,16 +259,13 @@ function nav_attr(string $href): string
 
 function stem_opening(string $lab): string
 {
-    $shown = static function (float $value): string {
-        return number_format($value, 6, '.', '');
-    };
     return match ($lab) {
-        'projectile' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::projectile(55, 28, 9.80665)['distance']) . ' m.',
-        'slope' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::slope(45, 28, 15, 9.80665)['range']) . ' m along the slope. The same throw on flat ground is ' . $shown(\StemLab\Simulations\Formulas::slope(45, 28, 15, 9.80665)['flat']) . ' m.',
-        'bounce' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::bounce(8, 0.8, 9.80665)['next_height']) . ' m, then ' . $shown(\StemLab\Simulations\Formulas::bounce(8, 0.8, 9.80665)['second_height']) . ' m.',
-        'energy' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::energy(1, 8, 2, 9.80665)['total']) . ' J.',
-        'spring' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::spring(1, 20, 0.4)['period']) . ' s.',
-        'collision' => 'Opens at ' . $shown(\StemLab\Simulations\Formulas::collision(1, 4, 2, 0, 1)['v2']) . ' m/s. Momentum stays ' . $shown(\StemLab\Simulations\Formulas::collision(1, 4, 2, 0, 1)['momentum']) . '.',
+        'projectile' => 'Opens at 55°, 28 m/s, and g = 9.80665 m/s². The landing stays on the bench.',
+        'slope' => 'Opens at 45°, 28 m/s, and a 15° incline. The landing stays on the bench.',
+        'bounce' => 'Opens from 8 m with restitution 0.8. The apex stays on the bench.',
+        'energy' => 'Opens at 1 kg, 8 m/s, and 2 m. The total stays on the bench.',
+        'spring' => 'Opens at 1 kg, 20 N/m, and a 0.4 m pull. The period stays on the bench.',
+        'collision' => 'Opens at 1 kg moving at 4 m/s into 2 kg at rest, with restitution 1. The speeds stay on the bench.',
         default => '',
     };
 }

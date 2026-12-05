@@ -52,6 +52,17 @@
                             <form method="post" action="/admin.php">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="user_id" value="<?= e((string) $member['id']) ?>">
+                                <label class="sr-only" for="role-<?= e((string) $member['id']) ?>">Role</label>
+                                <select id="role-<?= e((string) $member['id']) ?>" name="role">
+                                    <?php foreach (['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Administrator'] as $slug => $label): ?>
+                                        <option value="<?= e($slug) ?>"<?= ($member['role_slug'] ?? '') === $slug ? ' selected' : '' ?>><?= e($label) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button class="linkish" type="submit">Set role</button>
+                            </form>
+                            <form method="post" action="/admin.php">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="user_id" value="<?= e((string) $member['id']) ?>">
                                 <input type="hidden" name="active" value="<?= (int) $member['is_active'] === 1 ? '0' : '1' ?>">
                                 <button class="linkish" type="submit"><?= (int) $member['is_active'] === 1 ? 'Deactivate' : 'Activate' ?></button>
                             </form>

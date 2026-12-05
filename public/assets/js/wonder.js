@@ -6,18 +6,32 @@
     var MISSION_KEY = "stem_lab_missions";
     var OUTBOX = "stem_lab_outbox";
     var WEEK = {
-        1: { lab: "projectile", door: "play", line: "Week 1. Watch the throw. The landing is the closed form." },
+        1: { lab: "projectile", door: "course", line: "Week 1. Seal the idea, then land between 90 and 100 metres." },
         2: { lab: "projectile", door: "course", line: "Week 2. Predict the distance, then land between 100 and 110 metres." },
-        3: { lab: "slope", door: "course", line: "Week 3. Measure the same throw along the incline." },
-        4: { lab: "slope", door: "course", line: "Week 4. Read the gap between the slope and the flat landing." },
-        5: { lab: "bounce", door: "course", line: "Week 5. Keep the restitution near 1 and watch the next apex." },
-        6: { lab: "bounce", door: "play", line: "Week 6. Bring the restitution under 0.5 so the next apex is under half the drop." },
-        7: { lab: "energy", door: "course", line: "Week 7. Kinetic and potential trade. The total stays put." },
-        8: { lab: "energy", door: "course", line: "Week 8. At the apex the kinetic part is zero." },
-        9: { lab: "spring", door: "course", line: "Week 9. Time the period against 2π√(m/k)." },
-        10: { lab: "spring", door: "course", line: "Week 10. A wider pull stores more energy and leaves the period alone." },
-        11: { lab: "collision", door: "course", line: "Week 11. Equal masses and restitution 1. The speeds swap." },
-        12: { lab: "collision", door: "course", line: "Week 12. Restitution 0. Both masses leave at one shared speed." }
+        3: { lab: "slope", door: "course", line: "Week 3. Land between 40 and 50 metres along the slope." },
+        4: { lab: "slope", door: "course", line: "Week 4. Bring the gap between the slope and the flat landing to between −8 and −4 metres." },
+        5: { lab: "bounce", door: "course", line: "Week 5. Bring the next apex between 1.5 and 2.5 metres." },
+        6: { lab: "bounce", door: "course", line: "Week 6. Bring the second apex between 0.4 and 0.6 metres." },
+        7: { lab: "energy", door: "course", line: "Week 7. Set the total between 20 and 30 joules." },
+        8: { lab: "energy", door: "course", line: "Week 8. Put the apex between 8 and 10 metres." },
+        9: { lab: "spring", door: "course", line: "Week 9. Put the period between 2.0 and 2.5 seconds." },
+        10: { lab: "spring", door: "course", line: "Week 10. Store between 3 and 5 joules. The period is not the mark." },
+        11: { lab: "collision", door: "course", line: "Week 11. Send the second mass off between 3.5 and 4.5 metres per second." },
+        12: { lab: "collision", door: "course", line: "Week 12. Put the shared speed between 1.2 and 1.6 metres per second." }
+    };
+    var STANDARDS = {
+        1: { lab: "projectile", metric: "distance", min: 90, max: 100, unit: "m", control: "velocity", delta: 1, lever: "metres per second of speed", prompt: "At the same speed, 35° and 55° …", options: [{ id: "same", text: "land the same distance" }, { id: "steeper", text: "55° lands farther" }, { id: "shallower", text: "35° lands farther" }] },
+        2: { lab: "projectile", metric: "distance", min: 100, max: 110, unit: "m", control: "velocity", delta: 1, lever: "metres per second of speed", prompt: "Past 45°, a steeper aim …", options: [{ id: "past", text: "lands shorter" }, { id: "always", text: "always lands farther" }] },
+        3: { lab: "slope", metric: "range", min: 40, max: 50, unit: "m", control: "incline", delta: 1, lever: "degrees of incline", prompt: "The flat-ground range and the slope landing …", options: [{ id: "different", text: "are different lengths" }, { id: "same", text: "are the same length" }] },
+        4: { lab: "slope", metric: "gap", min: -8, max: -4, unit: "m", control: "incline", delta: 1, lever: "degrees of incline", prompt: "The number this week marks is …", options: [{ id: "gap", text: "the slope landing minus the flat landing" }, { id: "landing", text: "the slope landing itself" }] },
+        5: { lab: "bounce", metric: "next_height", min: 1.5, max: 2.5, unit: "m", control: "restitution", delta: 0.05, lever: "of restitution", prompt: "The next apex falls with …", options: [{ id: "square", text: "the square of the restitution" }, { id: "plain", text: "the restitution itself" }] },
+        6: { lab: "bounce", metric: "second_height", min: 0.4, max: 0.6, unit: "m", control: "restitution", delta: -0.05, lever: "of restitution", prompt: "Half the restitution gives …", options: [{ id: "quarter", text: "a quarter of the height, because the square applies again" }, { id: "half", text: "half the height" }] },
+        7: { lab: "energy", metric: "total", min: 20, max: 30, unit: "J", control: "speed", delta: 1, lever: "metres per second of speed", prompt: "Raising the toss …", options: [{ id: "stays", text: "moves energy between the two parts, and the total stays the one you set" }, { id: "creates", text: "creates energy" }] },
+        8: { lab: "energy", metric: "apex", min: 8, max: 10, unit: "m", control: "speed", delta: 1, lever: "metres per second of speed", prompt: "At the apex …", options: [{ id: "weight", text: "the vertical speed is zero and the weight is still there" }, { id: "weightless", text: "the ball is weightless" }] },
+        9: { lab: "spring", metric: "period", min: 2, max: 2.5, unit: "s", control: "mass", delta: 0.5, lever: "kilograms of mass", prompt: "A heavier mass …", options: [{ id: "slower", text: "swings more slowly" }, { id: "faster", text: "swings faster" }] },
+        10: { lab: "spring", metric: "stored", min: 3, max: 5, unit: "J", control: "amplitude", delta: 0.1, lever: "metres of pull", prompt: "A wider pull …", options: [{ id: "alone", text: "stores more energy and leaves the period alone" }, { id: "slower", text: "makes a slower swing" }] },
+        11: { lab: "collision", metric: "v2", min: 3.5, max: 4.5, unit: "m/s", control: "m2", delta: -0.5, lever: "kilograms on the second mass", prompt: "When the masses match and the restitution is 1 …", options: [{ id: "swap", text: "the speeds swap and the momentum stays" }, { id: "stop", text: "both masses stop" }] },
+        12: { lab: "collision", metric: "v2", min: 1.2, max: 1.6, unit: "m/s", control: "restitution", delta: -0.1, lever: "of restitution", prompt: "When they stick …", options: [{ id: "keeps", text: "momentum stays and the relative speed is lost" }, { id: "destroys", text: "momentum is destroyed" }] }
     };
     var saidAt = 0;
     var StemLab = window.StemLab = window.StemLab || {};
@@ -59,6 +73,9 @@
     StemLab.say = function (text, force) {
         var el = document.getElementById("plain");
         if (!el || !text || el.textContent === text) {
+            return;
+        }
+        if (document.body.classList.contains("await-seal") && /\d+\.\d{3,}/.test(text)) {
             return;
         }
         var now = window.performance.now();
@@ -144,6 +161,7 @@
         if (courseButton) {
             courseButton.setAttribute("aria-pressed", door === "play" ? "false" : "true");
         }
+        paintSeal();
     }
 
     function applyWeek() {
@@ -297,6 +315,112 @@
         return document.body.dataset.lab || "";
     }
 
+    function weekNumber() {
+        var week = Number(new URLSearchParams(window.location.search).get("week"));
+        return week >= 1 && week <= 12 ? week : 0;
+    }
+
+    function weekSpec() {
+        var spec = STANDARDS[weekNumber()];
+        if (!spec || spec.lab !== labId()) {
+            return null;
+        }
+        return spec;
+    }
+
+    function sealStoreKey() {
+        var week = weekNumber();
+        return labId() + (week ? ":" + String(week) : "");
+    }
+
+    function round6(value) {
+        return Number(value.toFixed(6));
+    }
+
+    function benchControls(bump) {
+        var controls = {
+            angle: controlValue("angle", 55),
+            velocity: controlValue("velocity", 28),
+            gravity: controlValue("gravity", 9.80665),
+            incline: controlValue("incline", 15),
+            height: controlValue("height", 8),
+            restitution: controlValue("restitution", labId() === "bounce" ? 0.8 : 1),
+            mass: controlValue("mass", 1),
+            speed: controlValue("speed", 8),
+            stiffness: controlValue("stiffness", 20),
+            amplitude: controlValue("amplitude", 0.4),
+            m1: controlValue("m1", 1),
+            u1: controlValue("u1", 4),
+            m2: controlValue("m2", 2),
+            u2: controlValue("u2", 0)
+        };
+        if (bump && controls[bump.control] !== undefined) {
+            controls[bump.control] += bump.delta;
+        }
+        return controls;
+    }
+
+    function valueForMetric(metric, bump) {
+        var c = benchControls(bump);
+        if (metric === "distance") {
+            return round6(throwClosed(c.angle, c.velocity, c.gravity).distance);
+        }
+        if (metric === "range" || metric === "gap") {
+            var slope = slopeClosed(c.angle, c.velocity, c.incline, c.gravity);
+            var range = round6(slope.range);
+            var flat = round6(slope.flat);
+            return metric === "gap" ? round6(range - flat) : range;
+        }
+        if (metric === "next_height" || metric === "second_height") {
+            var next = round6(c.restitution * c.restitution * c.height);
+            return metric === "second_height" ? round6(c.restitution * c.restitution * next) : next;
+        }
+        if (metric === "total") {
+            return round6(0.5 * c.mass * c.speed * c.speed + c.mass * c.gravity * c.height);
+        }
+        if (metric === "apex") {
+            return c.gravity > 0 ? round6(c.height + (c.speed * c.speed) / (2 * c.gravity)) : round6(c.height);
+        }
+        if (metric === "period") {
+            return c.mass > 0 && c.stiffness > 0 ? round6(2 * Math.PI * Math.sqrt(c.mass / c.stiffness)) : NaN;
+        }
+        if (metric === "stored") {
+            return round6(0.5 * c.stiffness * c.amplitude * c.amplitude);
+        }
+        if (metric === "v2") {
+            var mass = c.m1 + c.m2;
+            if (!(mass > 0)) {
+                return NaN;
+            }
+            var approach = c.u1 - c.u2;
+            return round6((c.m1 * c.u1 + c.m2 * c.u2 + c.m1 * c.restitution * approach) / mass);
+        }
+        return NaN;
+    }
+
+    function activeMetric() {
+        var bar = document.getElementById("class-bar");
+        if (bar && bar._job && bar._job.metric) {
+            return bar._job.metric;
+        }
+        var spec = weekSpec();
+        return spec ? spec.metric : "";
+    }
+
+    function activeBand() {
+        var bar = document.getElementById("class-bar");
+        if (bar && bar._job && (bar._job.min !== null && bar._job.min !== undefined || bar._job.max !== null && bar._job.max !== undefined)) {
+            return { min: bar._job.min, max: bar._job.max, unit: bar._job.unit || "" };
+        }
+        var spec = weekSpec();
+        return spec ? { min: spec.min, max: spec.max, unit: spec.unit } : null;
+    }
+
+    function chosenIdea() {
+        var pressed = document.querySelector("#idea-options [aria-pressed='true']");
+        return pressed ? pressed.getAttribute("data-idea") || "" : "";
+    }
+
     function signed(value) {
         var text = trim(value);
         return value >= 0 ? "+" + text : text;
@@ -314,6 +438,291 @@
             return NaN;
         }
         return Number(next.toFixed(6)) - Number(now.toFixed(6));
+    }
+
+    function currentSeal() {
+        try {
+            var all = JSON.parse(window.sessionStorage.getItem("stem_lab_seal") || "{}");
+            var row = all[sealStoreKey()];
+            if (!row || !Number.isFinite(Number(row.prediction))) {
+                return null;
+            }
+            return { prediction: Number(row.prediction), at: row.at || "", idea: row.idea || "", ideaGrade: row.ideaGrade || "" };
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function writeSeal(value, idea, ideaGrade) {
+        var all = {};
+        try {
+            all = JSON.parse(window.sessionStorage.getItem("stem_lab_seal") || "{}");
+        } catch (error) {
+            all = {};
+        }
+        var key = sealStoreKey();
+        var prior = all[key] || {};
+        all[key] = {
+            prediction: value,
+            at: prior.at || new Date().toISOString(),
+            idea: idea || prior.idea || "",
+            ideaGrade: ideaGrade || prior.ideaGrade || ""
+        };
+        window.sessionStorage.setItem("stem_lab_seal", JSON.stringify(all));
+    }
+
+    function awaitingSeal() {
+        return !!labId() && document.body.classList.contains("door-course") && !currentSeal();
+    }
+
+    function specUnit() {
+        return FIELDS[labId()] ? FIELDS[labId()].unit : "";
+    }
+
+    function diagnosisLine(actual, min, max, unit, lever, perStep) {
+        if (min === null && max === null) {
+            return "";
+        }
+        var below = min !== null && min !== undefined && actual < Number(min);
+        var above = max !== null && max !== undefined && actual > Number(max);
+        if (!below && !above) {
+            return "Inside the band.";
+        }
+        var gapAmount = below ? Number(min) - actual : actual - Number(max);
+        var gapText = gapAmount.toFixed(6);
+        var place = below ? "Short" : "Over";
+        var suffix = unit ? " " + unit : "";
+        if (!Number.isFinite(perStep) || Math.abs(perStep) < 1e-9) {
+            return place + " by " + gapText + suffix + ". This step does not move the result.";
+        }
+        var steps = (gapAmount / Math.abs(perStep)).toFixed(1);
+        var way = (below && perStep > 0) || (above && perStep < 0) ? "more" : "less";
+        return place + " by " + gapText + suffix + ". About " + steps + " " + way + " " + lever + " reaches the band, if nothing else changes.";
+    }
+
+    function paintDiagnosis(actual, unit) {
+        var el = document.getElementById("diagnosis");
+        if (!el) {
+            return;
+        }
+        if (awaitingSeal()) {
+            el.textContent = "";
+            return;
+        }
+        var band = activeBand();
+        var metric = activeMetric();
+        if (!band || !metric || !Number.isFinite(actual)) {
+            el.textContent = "";
+            return;
+        }
+        var spec = weekSpec();
+        var lever = spec ? spec.lever : "on the control";
+        var perStep = spec ? gap(valueForMetric(metric, { control: spec.control, delta: spec.delta }), valueForMetric(metric)) : NaN;
+        el.textContent = diagnosisLine(actual, band.min, band.max, band.unit || unit, lever, perStep);
+    }
+
+    function dragLanding(angle, velocity, gravity) {
+        var radians = angle * Math.PI / 180;
+        var vx = velocity * Math.cos(radians);
+        var vy = velocity * Math.sin(radians);
+        var x = 0;
+        var y = 0;
+        var drag = 0.08;
+        var dt = 0.0005;
+        var step;
+        for (step = 0; step < 40000; step += 1) {
+            vx += (-drag * vx) * dt;
+            vy += (-gravity - drag * vy) * dt;
+            x += vx * dt;
+            y += vy * dt;
+            if (step > 20 && y <= 0) {
+                break;
+            }
+        }
+        return round6(Math.max(0, x));
+    }
+
+    function paintBreak() {
+        var el = document.getElementById("model-break");
+        if (!el) {
+            return;
+        }
+        if (awaitingSeal()) {
+            el.textContent = el.getAttribute("data-plain") || "";
+            return;
+        }
+        var sentence = breakSentence();
+        if (sentence) {
+            el.textContent = sentence;
+        }
+    }
+
+    function breakSentence() {
+        var id = labId();
+        var c = benchControls();
+        if (id === "projectile") {
+            var tie = throwClosed(35, c.velocity, c.gravity).distance;
+            var steep = throwClosed(55, c.velocity, c.gravity).distance;
+            var dragShallow = dragLanding(35, c.velocity, c.gravity);
+            var dragSteep = dragLanding(55, c.velocity, c.gravity);
+            var vacuum = Math.abs(tie - steep) < 1e-6 ? "the same distance, " + trim(tie) + " m" : trim(tie) + " m and " + trim(steep) + " m";
+            return "In vacuum, 35° and 55° land " + vacuum + ". With linear drag of 0.08 per second they land " + trim(dragShallow) + " m and " + trim(dragSteep) + " m. The steeper one is shorter once drag is on. The mark stays the vacuum closed form.";
+        }
+        if (id === "slope") {
+            var slope = slopeClosed(c.angle, c.velocity, c.incline, c.gravity);
+            return "Along the slope, " + trim(slope.range) + " m. The flat landing is " + trim(slope.flat) + " m. The gap is " + trim(slope.range - slope.flat) + " m. The mark uses the quantity this week names, and it does not include drag.";
+        }
+        if (id === "bounce") {
+            var proportional = c.restitution * c.height;
+            var squared = c.restitution * c.restitution * c.height;
+            var second = c.restitution * c.restitution * squared;
+            return "e times the drop is " + trim(proportional) + " m. e² times the drop is " + trim(squared) + " m, and the second apex is " + trim(second) + " m. The mark uses the square.";
+        }
+        if (id === "energy") {
+            var total = 0.5 * c.mass * c.speed * c.speed + c.mass * c.gravity * c.height;
+            var apex = c.gravity > 0 ? c.height + (c.speed * c.speed) / (2 * c.gravity) : c.height;
+            var lost = c.gravity > 0 ? c.height + 0.8 * (c.speed * c.speed) / (2 * c.gravity) : c.height;
+            return "The frictionless total is " + trim(total) + " J and the apex is " + trim(apex) + " m. If a fifth of the kinetic energy is lost on the way up, the apex is " + trim(lost) + " m. The weight is still there at the top. The mark keeps the frictionless model.";
+        }
+        if (id === "spring") {
+            if (!(c.mass > 0) || !(c.stiffness > 0)) {
+                return "";
+            }
+            var period = 2 * Math.PI * Math.sqrt(c.mass / c.stiffness);
+            var energy = 0.5 * c.stiffness * c.amplitude * c.amplitude;
+            var wider = 0.5 * c.stiffness * (c.amplitude * 2) * (c.amplitude * 2);
+            return "The period is " + trim(period) + " s at this pull and " + trim(period) + " s at twice the pull. The energy goes from " + trim(energy) + " J to " + trim(wider) + " J. A heavier mass swings more slowly. The mark follows this week's band.";
+        }
+        if (id === "collision") {
+            var mass = c.m1 + c.m2;
+            if (!(mass > 0)) {
+                return "";
+            }
+            var approach = c.u1 - c.u2;
+            var v1 = (c.m1 * c.u1 + c.m2 * c.u2 - c.m2 * c.restitution * approach) / mass;
+            var v2 = (c.m1 * c.u1 + c.m2 * c.u2 + c.m1 * c.restitution * approach) / mass;
+            var before = 0.5 * c.m1 * c.u1 * c.u1 + 0.5 * c.m2 * c.u2 * c.u2;
+            var after = 0.5 * c.m1 * v1 * v1 + 0.5 * c.m2 * v2 * v2;
+            var stuck1 = (c.m1 * c.u1 + c.m2 * c.u2) / mass;
+            var stuckEnergy = 0.5 * c.m1 * stuck1 * stuck1 + 0.5 * c.m2 * stuck1 * stuck1;
+            var momentum = c.m1 * c.u1 + c.m2 * c.u2;
+            return "Kinetic energy before is " + trim(before) + " J and after is " + trim(after) + " J. If they stick, it is " + trim(stuckEnergy) + " J, and the momentum is still " + trim(momentum) + ". The mark is the second speed.";
+        }
+        if (id === "gas") {
+            var temperature = controlValue("temperature", 300);
+            if (!(temperature > 0)) {
+                return "";
+            }
+            var mean = 165 * Math.sqrt(temperature / 300);
+            var doubled = 165 * (temperature * 2) / 300;
+            var rooted = 165 * Math.sqrt((temperature * 2) / 300);
+            return "Twice this temperature would make the mean " + trim(doubled) + " if it scaled with temperature. The square-root theory gives " + trim(rooted) + ", against " + trim(mean) + " now. Wall impulse is not a pressure in pascals.";
+        }
+        return "";
+    }
+
+    function paintSeal() {
+        var waiting = awaitingSeal();
+        document.body.classList.toggle("await-seal", waiting);
+        if (waiting) {
+            holdMarks();
+        } else {
+            releaseMarks();
+        }
+        var sealed = currentSeal();
+        var input = document.getElementById("predict");
+        var button = document.getElementById("seal-prediction");
+        var readouts = document.querySelector(".readouts");
+        if (readouts) {
+            readouts.setAttribute("aria-hidden", waiting ? "true" : "false");
+        }
+        if (input) {
+            input.readOnly = !!sealed;
+            if (sealed) {
+                input.value = String(sealed.prediction);
+            }
+        }
+        if (button) {
+            button.disabled = !!sealed;
+            button.textContent = sealed ? "Sealed" : "Seal prediction";
+        }
+        if (typeof paintLedger === "function") {
+            paintLedger();
+        }
+        if (!waiting && typeof paintSense === "function") {
+            paintSense();
+        }
+        paintBreak();
+        mountIdeas();
+        var live = document.getElementById("live");
+        if (waiting && live && /\d+\.\d{3,}/.test(live.textContent)) {
+            live.textContent = "";
+        }
+        if (!waiting && currentSeal()) {
+            var figureId = { projectile: "stat-range", slope: "stat-range", bounce: "stat-next", energy: "stat-total", spring: "stat-period", collision: "stat-v2", gas: "stat-theory", orbital: "stat-radius", sort: "stat-compare", search: "stat-steps" };
+            var specNow = FIELDS[labId()];
+            var measured = figureId[labId()] ? parseReading(figureId[labId()]) : NaN;
+            if (specNow && Number.isFinite(measured)) {
+                var revealed = {};
+                revealed[specNow.predictKey] = measured;
+                grade(revealed);
+            }
+        }
+    }
+
+    function commitSeal() {
+        if (currentSeal()) {
+            return;
+        }
+        var input = document.getElementById("predict");
+        var value = input ? Number(input.value) : NaN;
+        if (!Number.isFinite(value)) {
+            StemLab.toast("Write a prediction, then seal it.");
+            return;
+        }
+        var specIdea = weekSpec();
+        var idea = chosenIdea();
+        if (specIdea && specIdea.options && !idea) {
+            StemLab.toast("Choose the idea, then seal the number.");
+            return;
+        }
+        writeSeal(value, idea);
+        paintSeal();
+        var revealed = lastReading;
+        if (!revealed) {
+            var figureId = { projectile: "stat-range", slope: "stat-range", bounce: "stat-next", energy: "stat-total", spring: "stat-period", collision: "stat-v2", gas: "stat-theory", orbital: "stat-radius", sort: "stat-compare", search: "stat-steps" };
+            var specNow = FIELDS[labId()];
+            var measured = figureId[labId()] ? parseReading(figureId[labId()]) : NaN;
+            if (specNow && Number.isFinite(measured)) {
+                revealed = {};
+                revealed[specNow.predictKey] = measured;
+            }
+        }
+        if (revealed) {
+            grade(revealed);
+        }
+        var bar = document.getElementById("class-bar");
+        if (!bar || !bar.dataset.assignment || document.body.dataset.auth !== "1") {
+            StemLab.toast("Prediction sealed.");
+            return;
+        }
+        StemLab.api("/api/class.php", {
+            method: "POST",
+            json: { action: "seal", assignment_id: Number(bar.dataset.assignment), prediction: value, idea: idea || null }
+        }).then(function (data) {
+            if (data && data.idea_grade) {
+                writeSeal(currentSeal() ? currentSeal().prediction : value, idea, data.idea_grade);
+            }
+            if (data && data.kept && Number.isFinite(Number(data.prediction)) && Number(data.prediction) !== value) {
+                writeSeal(Number(data.prediction), idea, data.idea_grade || "");
+                paintSeal();
+                StemLab.toast("The sealed prediction from the class stands.");
+                return;
+            }
+            StemLab.toast(data && data.idea_grade === "miss" ? "Sealed. The idea is the common miss." : data && data.idea_grade === "match" ? "Sealed. The idea matches the question." : "Prediction sealed for the class.");
+        }).catch(function () {
+            StemLab.toast("Prediction sealed on this browser.");
+        });
     }
 
     function readJson(key) {
@@ -651,6 +1060,10 @@
         if (!spec || !el) {
             return;
         }
+        if (awaitingSeal()) {
+            el.textContent = "";
+            return;
+        }
         el.textContent = spec.sense();
     }
 
@@ -701,16 +1114,35 @@
         lastReading = reading;
         var predictField = document.getElementById("predict");
         var rawGuess = predictField ? predictField.value.trim() : "";
-        var guess = rawGuess === "" ? NaN : Number(rawGuess);
-        var actual = reading[spec.predictKey];
+        var sealed = currentSeal();
+        var guess = sealed ? sealed.prediction : NaN;
+        if (!sealed && rawGuess !== "") {
+            var scoreOnly = document.getElementById("predict-score");
+            if (scoreOnly && document.body.classList.contains("door-course")) {
+                scoreOnly.textContent = "Seal the prediction before the mark opens. A number typed after the mark does not count.";
+            }
+        }
+        var metricName = activeMetric();
+        var actual = metricName ? valueForMetric(metricName) : reading[spec.predictKey];
+        var unitNow = activeBand() ? activeBand().unit : spec.unit;
+        if (!unitNow) {
+            unitNow = spec.unit;
+        }
         if (Number.isFinite(actual) && Number.isFinite(guess)) {
             reading = Object.assign({ predicted: guess }, reading);
             var score = document.getElementById("predict-score");
             if (score) {
                 var diff = actual - guess;
                 var percent = guess !== 0 ? (diff / Math.abs(guess)) * 100 : null;
-                score.textContent = "You wrote " + trim(guess) + " " + spec.unit + ". The bench measured " + trim(actual) + " " + spec.unit + ". Difference " + signed(diff) + (percent === null ? "." : " (" + signed(percent) + "%).");
+                var ideaLine = "";
+                if (sealed && sealed.ideaGrade === "match") {
+                    ideaLine = " The idea matches the question.";
+                } else if (sealed && sealed.ideaGrade === "miss") {
+                    ideaLine = " The idea is the common miss.";
+                }
+                score.textContent = "Sealed " + trim(guess) + " " + unitNow + " before the mark. The bench measured " + trim(actual) + " " + unitNow + ". Difference " + signed(diff) + (percent === null ? "." : " (" + signed(percent) + "%).") + ideaLine;
             }
+            paintDiagnosis(actual, unitNow);
         }
         if (pin && pin.key === spec.predictKey && Number.isFinite(actual) && Number.isFinite(pin.value)) {
             var pinEl = document.getElementById("pin-readout");
@@ -740,9 +1172,54 @@
 
     var lastEntry = null;
 
+    var heldMarks = [];
+
+    function heldText(el) {
+        for (var i = 0; i < heldMarks.length; i++) {
+            if (heldMarks[i].el === el) {
+                return heldMarks[i].text;
+            }
+        }
+        return null;
+    }
+
+    function holdNode(el) {
+        if (!el || !awaitingSeal()) {
+            return;
+        }
+        var text = el.textContent || "";
+        if (!/\d+\.\d{3,}/.test(text)) {
+            return;
+        }
+        if (heldText(el) === null) {
+            heldMarks.push({ el: el, text: text });
+        }
+        el.textContent = "";
+    }
+
+    function holdMarks() {
+        if (!awaitingSeal()) {
+            return;
+        }
+        document.querySelectorAll(".readouts dd, #live, #sensitivity, #ledger-detail, #trial-log li, #model-break, #diagnosis").forEach(holdNode);
+    }
+
+    function releaseMarks() {
+        heldMarks.forEach(function (row) {
+            if (row.el && row.el.isConnected && row.el.textContent === "") {
+                row.el.textContent = row.text;
+            }
+        });
+        heldMarks = [];
+    }
+
     function textOf(id) {
         var el = document.getElementById(id);
-        return el ? el.textContent.trim() : "";
+        if (!el) {
+            return "";
+        }
+        var saved = heldText(el);
+        return (saved === null ? el.textContent : saved).trim();
     }
 
     function parseReading(id) {
@@ -849,7 +1326,7 @@
         } else if (status === "Ready" || status === "Landed") {
             verdict = held ? "pass" : "fail";
             headline = held
-                ? "Closed form matches the readout to a micrometre and a microsecond."
+                ? "The bench matches the closed form."
                 : "The readout disagrees with the closed form.";
             detail += " Residual " + residual.distance_m.toExponential(2) + " m.";
         }
@@ -1333,6 +1810,20 @@
             search: "stat-steps"
         };
         var figure = textOf(shown[labId()] || "");
+        if (awaitingSeal()) {
+            if (markLine) {
+                markLine.textContent = "Seal a prediction to open the mark.";
+                markLine.className = "bench-mark is-wait";
+            }
+            if (detail) {
+                detail.textContent = "The figures stay closed until that prediction is sealed.";
+            }
+            var hiddenSense = document.getElementById("sensitivity");
+            if (hiddenSense) {
+                hiddenSense.textContent = "";
+            }
+            return;
+        }
         var markText = entry.verdict === "pass"
             ? "Checked. " + (figure || "The bench") + " matches."
             : entry.verdict === "fail"
@@ -1387,6 +1878,27 @@
             lines.push("Assumptions");
             lines.push(entry.assumptions);
             lines.push("");
+            var sealedReport = currentSeal();
+            if (sealedReport) {
+                lines.push("Sealed prediction");
+                lines.push(trim(sealedReport.prediction) + (specUnit() ? " " + specUnit() : "") + " at " + sealedReport.at);
+                var sealedActual = lastReading && FIELDS[labId()] ? lastReading[FIELDS[labId()].predictKey] : NaN;
+                if (Number.isFinite(sealedActual)) {
+                    lines.push("Result " + trim(sealedActual));
+                    lines.push("Residual " + signed(sealedActual - sealedReport.prediction));
+                }
+                var diagnosis = document.getElementById("diagnosis");
+                if (diagnosis && diagnosis.textContent.trim()) {
+                    lines.push(diagnosis.textContent.trim());
+                }
+                lines.push("");
+            }
+            var verify = verifyHref();
+            if (verify) {
+                lines.push("Verify");
+                lines.push(verify);
+                lines.push("");
+            }
             lines.push("Checksum");
             lines.push("fnv1a-32 " + entry.checksum);
             lines.push("FNV-1a 32-bit over the JSON object below. Keys are sorted at every level.");
@@ -1706,6 +2218,10 @@
                 task.appendChild(link);
             }
             applyDoor(assignment.door);
+            if (assignment.sealed_prediction !== null && assignment.sealed_prediction !== undefined && Number.isFinite(Number(assignment.sealed_prediction))) {
+                writeSeal(Number(assignment.sealed_prediction), "", assignment.idea_grade || "");
+            }
+            paintSeal();
             StemLab.applyPause(!!assignment.paused);
             if (assignment.seed) {
                 var seedInput = document.querySelector("[name='seed']");
@@ -1715,7 +2231,8 @@
                 }
             }
         }
-        StemLab.api("/api/class.php?lab=" + encodeURIComponent(labId())).then(function (data) {
+        var weekQuery = weekNumber();
+        StemLab.api("/api/class.php?lab=" + encodeURIComponent(labId()) + (weekQuery ? "&week=" + weekQuery : "")).then(function (data) {
             if (!data.assignment) {
                 return;
             }
@@ -1730,22 +2247,30 @@
             button.disabled = true;
             var lab = StemLab.currentLab ? StemLab.currentLab() : null;
             var predict = document.getElementById("predict");
-            var guess = predict && predict.value.trim() !== "" ? Number(predict.value) : null;
+            var sealedGuess = currentSeal();
+            var guess = sealedGuess ? sealedGuess.prediction : null;
             var params = lab && lab.getParams ? lab.getParams() : {};
             var entry = inspect();
             var client = entry && Number.isFinite(entry.mark) ? entry.mark : null;
+            var metricName = bar._job && bar._job.metric ? bar._job.metric : activeMetric();
+            var metricValue = metricName ? valueForMetric(metricName) : NaN;
+            if (Number.isFinite(metricValue)) {
+                client = metricValue;
+            }
             if (client === null) {
                 var readout = { orbital: "stat-radius", sort: "stat-compare", search: "stat-steps" };
                 if (readout[labId()]) {
                     client = parseReading(readout[labId()]);
                 }
             }
+            var sealedIdea = currentSeal();
             var payload = {
                 action: "submit",
                 assignment_id: Number(bar.dataset.assignment),
                 prediction: Number.isFinite(guess) ? guess : null,
                 seed: params.seed || null,
                 params: params,
+                idea: sealedIdea && sealedIdea.idea ? sealedIdea.idea : (chosenIdea() || null),
                 client_result: Number.isFinite(client) ? client : null
             };
             StemLab.api("/api/class.php", {
@@ -1790,8 +2315,74 @@
         window.setInterval(watchPause, 8000);
     }
 
+    function mountIdeas() {
+        var box = document.getElementById("idea-box");
+        var prompt = document.getElementById("idea-prompt");
+        var options = document.getElementById("idea-options");
+        var spec = weekSpec();
+        if (!box || !prompt || !options) {
+            return;
+        }
+        if (!spec || !spec.options) {
+            box.hidden = true;
+            return;
+        }
+        var sealed = currentSeal();
+        var selected = sealed && sealed.idea ? sealed.idea : chosenIdea();
+        box.hidden = false;
+        prompt.textContent = spec.prompt;
+        options.textContent = "";
+        spec.options.forEach(function (option) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-ghost btn-small";
+            button.setAttribute("data-idea", option.id);
+            button.textContent = option.text;
+            var chosen = selected === option.id;
+            button.setAttribute("aria-pressed", chosen ? "true" : "false");
+            if (chosen) {
+                button.classList.add("is-chosen");
+            }
+            button.disabled = !!sealed;
+            button.addEventListener("click", function () {
+                if (currentSeal()) {
+                    return;
+                }
+                options.querySelectorAll("button").forEach(function (other) {
+                    other.setAttribute("aria-pressed", "false");
+                    other.classList.remove("is-chosen");
+                });
+                button.setAttribute("aria-pressed", "true");
+                button.classList.add("is-chosen");
+            });
+            options.appendChild(button);
+        });
+    }
+
     function mountField() {
         applyWeek();
+        paintSeal();
+        if (window.MutationObserver) {
+            [".readouts", "#live", "#sensitivity", "#ledger-detail", "#trial-log", "#model-break", "#diagnosis"].forEach(function (selector) {
+                var root = document.querySelector(selector);
+                if (!root) {
+                    return;
+                }
+                new MutationObserver(function () {
+                    holdMarks();
+                }).observe(root, { childList: true, characterData: true, subtree: true });
+            });
+        }
+        var sealButton = document.getElementById("seal-prediction");
+        if (sealButton) {
+            sealButton.addEventListener("click", commitSeal);
+        }
+        ["door-play", "door-course"].forEach(function (id) {
+            var doorButton = document.getElementById(id);
+            if (doorButton) {
+                doorButton.addEventListener("click", paintSeal);
+            }
+        });
         var spec = FIELDS[labId()];
         var hint = document.getElementById("predict-hint");
         if (spec && hint) {
@@ -1804,9 +2395,16 @@
         restoreNotes();
         var panel = document.querySelector(".panel");
         if (panel) {
-            panel.addEventListener("input", paintSense);
-            panel.addEventListener("change", paintSense);
-            panel.addEventListener("click", paintSense);
+            var refreshBench = function () {
+                paintSense();
+                paintBreak();
+                if (currentSeal() && lastReading) {
+                    grade(lastReading);
+                }
+            };
+            panel.addEventListener("input", refreshBench);
+            panel.addEventListener("change", refreshBench);
+            panel.addEventListener("click", refreshBench);
         }
         var radius = document.getElementById("stat-radius");
         if (radius && window.MutationObserver) {

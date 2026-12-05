@@ -34,6 +34,33 @@ final class ClassRepository
         };
     }
 
+    public static function unitFor(string $metricKey): string
+    {
+        return match ($metricKey) {
+            'distance', 'range', 'gap', 'flat', 'next_height', 'second_height', 'apex' => 'm',
+            'total', 'stored' => 'J',
+            'period' => 's',
+            'v2' => 'm/s',
+            'theory' => 'on this scale',
+            'radius' => 'units',
+            'comparisons' => 'comparisons',
+            'steps' => 'checks',
+            default => '',
+        };
+    }
+
+    public static function ideaNote(bool $match, bool $later): string
+    {
+        if ($later) {
+            return $match
+                ? 'Later idea matched. Compare it with the first sitting.'
+                : 'Later idea was the common miss. Compare it with the first sitting.';
+        }
+        return $match
+            ? 'Idea matched. This is the first sitting.'
+            : 'Idea was the common miss. This is the first sitting.';
+    }
+
     public static function alias(int $userId): string
     {
         $names = ['Newton', 'Curie', 'Hypatia', 'Faraday', 'Noether', 'Lovelace', 'Maxwell', 'Meitner', 'Raman', 'Khayyam', 'Gauss', 'Hopper', 'Boyle', 'Mendel', 'Kepler', 'Herschel', 'Turing', 'Wu', 'Mirzakhani', 'Alhazen'];
@@ -67,6 +94,12 @@ final class ClassRepository
     public static function drifted(float $official, float $client): bool
     {
         return abs($official - $client) > 5e-4;
+    }
+
+    public static function gradedPrediction(?float $sealed, ?float $offered): ?float
+    {
+        unset($offered);
+        return $sealed;
     }
 
     /**
@@ -212,7 +245,7 @@ final class ClassRepository
         return $row !== null;
     }
 
-    public static function addAssignment(int $ownerId, int $classId, string $lab, string $title, string $brief, ?float $min, ?float $max, string $door = 'course', int $maxAttempts = 0, string $scoring = 'latest'): string
+    public static function addAssignment(int $ownerId, int $classId, string $lab, string $title, string $brief, ?float $min, ?float $max, string $door = 'course', int $maxAttempts = 0, string $scoring = 'latest', ?string $metricKey = null, ?int $weekNo = null, ?string $ideaKey = null): string
     {
         if (!self::owns($ownerId, $classId) || self::metric($lab) === null || Catalog::get($lab) === null) {
             return 'forbidden';
@@ -234,24 +267,72 @@ final class ClassRepository
         if ($scoring !== 'best') {
             $scoring = 'latest';
         }
-        $metric = self::metric($lab);
+        $metric = $metricKey !== null && $metricKey !== '' ? $metricKey : (string) self::metric($lab)[0];
+        if (!self::metricAllowed($lab, $metric)) {
+            return 'invalid';
+        }
+        $idea = self::cleanIdea($ideaKey);
+        $week = $weekNo !== null && $weekNo >= 1 && $weekNo <= 12 ? $weekNo : null;
         Database::insert(
-            'INSERT INTO assignments (class_id, lab_id, title, brief, metric, target_min, target_max, door, max_attempts, scoring)
-             VALUES (:class_id, :lab_id, :title, :brief, :metric, :target_min, :target_max, :door, :max_attempts, :scoring)',
+            'INSERT INTO assignments (class_id, lab_id, title, brief, metric, target_min, target_max, door, max_attempts, scoring, week_no, idea_key)
+             VALUES (:class_id, :lab_id, :title, :brief, :metric, :target_min, :target_max, :door, :max_attempts, :scoring, :week_no, :idea_key)',
             [
                 'class_id' => $classId,
                 'lab_id' => $lab,
                 'title' => $title,
                 'brief' => $brief,
-                'metric' => $metric[0],
+                'metric' => $metric,
                 'target_min' => $min,
                 'target_max' => $max,
                 'door' => $door,
                 'max_attempts' => $maxAttempts,
                 'scoring' => $scoring,
+                'week_no' => $week,
+                'idea_key' => $idea,
             ]
         );
         return 'ok';
+    }
+
+    /**
+     * @return array{posted: int}|string
+     */
+    public static function postCourse(int $ownerId, int $classId): array|string
+    {
+        if (!self::owns($ownerId, $classId)) {
+            return 'forbidden';
+        }
+        $posted = 0;
+        foreach (Catalog::syllabus() as $week) {
+            $title = 'Week ' . (int) $week['week'] . ' · ' . (string) $week['title'];
+            $existing = Database::one(
+                'SELECT id FROM assignments WHERE class_id = :class_id AND title = :title LIMIT 1',
+                ['class_id' => $classId, 'title' => $title]
+            );
+            if ($existing !== null) {
+                continue;
+            }
+            $status = self::addAssignment(
+                $ownerId,
+                $classId,
+                (string) $week['lab'],
+                $title,
+                (string) $week['mark'],
+                (float) $week['band_min'],
+                (float) $week['band_max'],
+                'course',
+                3,
+                'best',
+                (string) $week['metric'],
+                (int) $week['week'],
+                (string) $week['idea']
+            );
+            if ($status !== 'ok') {
+                return $status;
+            }
+            $posted++;
+        }
+        return ['posted' => $posted];
     }
 
     /**
@@ -317,7 +398,7 @@ final class ClassRepository
     public static function assignments(int $classId): array
     {
         $rows = Database::all(
-            'SELECT id, class_id, lab_id, title, brief, metric, target_min, target_max, door, max_attempts, scoring, created_at
+            'SELECT id, class_id, lab_id, title, brief, metric, target_min, target_max, door, max_attempts, scoring, week_no, created_at
              FROM assignments WHERE class_id = :class_id ORDER BY created_at DESC',
             ['class_id' => $classId]
         );
@@ -326,9 +407,12 @@ final class ClassRepository
             $row['target_max'] = self::nullableFloat($row['target_max']);
             $lab = Catalog::get((string) $row['lab_id']);
             $row['lab_title'] = $lab['title'] ?? (string) $row['lab_id'];
-            $row['href'] = $lab['href'] ?? '';
-            $metric = self::metric((string) $row['lab_id']);
-            $row['unit'] = $metric[1] ?? '';
+            $href = (string) ($lab['href'] ?? '');
+            if ($href !== '' && (int) ($row['week_no'] ?? 0) > 0) {
+                $href .= (str_contains($href, '?') ? '&' : '?') . 'week=' . (int) $row['week_no'];
+            }
+            $row['href'] = $href;
+            $row['unit'] = self::unitFor((string) $row['metric']);
             $row['door'] = (string) ($row['door'] ?? 'course') === 'play' ? 'play' : 'course';
             $attempts = (int) ($row['max_attempts'] ?? 0);
             $row['max_attempts'] = in_array($attempts, [0, 1, 3], true) ? $attempts : 0;
@@ -508,27 +592,32 @@ final class ClassRepository
     /**
      * @return array<string, mixed>|null
      */
-    public static function assignmentForLab(int $userId, string $lab): ?array
+    public static function assignmentForLab(int $userId, string $lab, int $week = 0): ?array
     {
         if (Catalog::get($lab) === null) {
             return null;
         }
+        $params = ['lab' => $lab, 'owner_id' => $userId, 'member_id' => $userId];
+        $weekSql = '';
+        if ($week > 0) {
+            $weekSql = ' AND a.week_no = :week_no';
+            $params['week_no'] = $week;
+        }
         $row = Database::one(
-            'SELECT a.id, a.title, a.brief, a.lab_id, a.metric, a.target_min, a.target_max, a.door, a.max_attempts, a.scoring, c.join_code, c.paused
+            'SELECT a.id, a.title, a.brief, a.lab_id, a.metric, a.idea_key, a.target_min, a.target_max, a.door, a.max_attempts, a.scoring, c.join_code, c.paused
              FROM assignments a
              JOIN classes c ON c.id = a.class_id
              WHERE a.lab_id = :lab
                AND (c.owner_id = :owner_id OR EXISTS (
                     SELECT 1 FROM class_members m WHERE m.class_id = c.id AND m.user_id = :member_id
-               ))
+               ))' . $weekSql . '
              ORDER BY a.created_at DESC
              LIMIT 1',
-            ['lab' => $lab, 'owner_id' => $userId, 'member_id' => $userId]
+            $params
         );
         if ($row === null) {
             return null;
         }
-        $metric = self::metric((string) $row['lab_id']);
         $prior = Database::one(
             'SELECT prediction, result_value, residual, verdict, attempt_count, revision_open
              FROM submissions
@@ -537,18 +626,23 @@ final class ClassRepository
             ['prior_assignment' => (int) $row['id'], 'prior_user' => $userId]
         );
         $attempts = (int) ($row['max_attempts'] ?? 0);
+        $storedIdea = self::sealedIdea((int) $row['id'], $userId);
+        $ideaKey = (string) ($row['idea_key'] ?? '');
         return [
             'id' => (int) $row['id'],
             'title' => (string) $row['title'],
             'brief' => (string) $row['brief'],
             'lab' => (string) $row['lab_id'],
-            'unit' => $metric[1] ?? '',
+            'metric' => (string) $row['metric'],
+            'unit' => self::unitFor((string) $row['metric']),
+            'idea_grade' => $ideaKey !== '' && $storedIdea !== null ? ($storedIdea === $ideaKey ? 'match' : 'miss') : null,
             'code' => (string) $row['join_code'],
             'door' => (string) ($row['door'] ?? 'course') === 'play' ? 'play' : 'course',
             'max_attempts' => in_array($attempts, [0, 1, 3], true) ? $attempts : 0,
             'scoring' => (string) ($row['scoring'] ?? 'latest') === 'best' ? 'best' : 'latest',
             'paused' => (int) ($row['paused'] ?? 0) === 1,
             'seed' => self::issueSeed((int) $row['id'], $userId),
+            'sealed_prediction' => self::sealedValue((int) $row['id'], $userId),
             'attempts_used' => $prior === null ? 0 : (int) ($prior['attempt_count'] ?? 1),
             'revision_open' => $prior !== null && (int) ($prior['revision_open'] ?? 0) === 1,
             'min' => self::nullableFloat($row['target_min']),
@@ -595,7 +689,67 @@ final class ClassRepository
              WHERE a.class_id = :class_id AND a.id = :assignment_id AND s.user_id = :student_id',
             ['class_id' => $classId, 'assignment_id' => $assignmentId, 'student_id' => $studentId]
         );
+        if ($updated > 0 && $classId > 0) {
+            self::markEvent($classId, $assignmentId, $studentId, 'revision', 'One more attempt opened.');
+        }
         return $updated > 0 ? 'ok' : 'missing';
+    }
+
+    public static function seal(int $userId, int $assignmentId, float $prediction, ?string $idea = null): array|string
+    {
+        if (!is_finite($prediction) || abs($prediction) > 10000000) {
+            return 'invalid';
+        }
+        $assignment = Database::one(
+            'SELECT a.id, a.idea_key, c.owner_id FROM assignments a JOIN classes c ON c.id = a.class_id WHERE a.id = :id LIMIT 1',
+            ['id' => $assignmentId]
+        );
+        if ($assignment === null) {
+            return 'missing';
+        }
+        $classId = self::classIdForAssignment($assignmentId);
+        if ((int) $assignment['owner_id'] !== $userId && ($classId === null || !self::member($classId, $userId))) {
+            return 'forbidden';
+        }
+        $choice = self::cleanIdea($idea);
+        $existing = self::sealedValue($assignmentId, $userId);
+        if ($existing !== null) {
+            if ($classId !== null) {
+                self::markEvent($classId, $assignmentId, $userId, 'seal', 'A later seal stayed at the first number.');
+            }
+            return [
+                'prediction' => $existing,
+                'sealed' => true,
+                'kept' => true,
+                'idea_grade' => self::gradeStoredIdea(self::sealedIdea($assignmentId, $userId) ?? $choice, (string) ($assignment['idea_key'] ?? '')),
+            ];
+        }
+        Database::insert(
+            'INSERT INTO prediction_seals (assignment_id, user_id, prediction, idea, sealed_at) VALUES (:assignment_id, :user_id, :prediction, :idea, UTC_TIMESTAMP())',
+            ['assignment_id' => $assignmentId, 'user_id' => $userId, 'prediction' => $prediction, 'idea' => $choice]
+        );
+        if ($classId !== null) {
+            self::markEvent($classId, $assignmentId, $userId, 'seal', 'Sealed ' . number_format($prediction, 6, '.', '') . '.');
+            $key = (string) ($assignment['idea_key'] ?? '');
+            if ($choice !== null && $key !== '') {
+                self::markEvent($classId, $assignmentId, $userId, 'idea', self::ideaNote($choice === $key, false));
+            }
+        }
+        return [
+            'prediction' => $prediction,
+            'sealed' => true,
+            'kept' => false,
+            'idea_grade' => self::gradeStoredIdea($choice, (string) ($assignment['idea_key'] ?? '')),
+        ];
+    }
+
+    public static function sealedValue(int $assignmentId, int $userId): ?float
+    {
+        $row = Database::one(
+            'SELECT prediction FROM prediction_seals WHERE assignment_id = :seal_assignment AND user_id = :seal_user LIMIT 1',
+            ['seal_assignment' => $assignmentId, 'seal_user' => $userId]
+        );
+        return $row === null ? null : (float) $row['prediction'];
     }
 
     private static function issueSeed(int $assignmentId, int $userId): int
@@ -619,10 +773,10 @@ final class ClassRepository
      * @param array<string, mixed> $params
      * @return array{verdict: string, result: float, residual: float|null}|string
      */
-    public static function submit(int $userId, string $displayName, int $assignmentId, ?float $prediction, ?int $seed, array $params, ?float $clientResult): array|string
+    public static function submit(int $userId, string $displayName, int $assignmentId, ?float $prediction, ?int $seed, array $params, ?float $clientResult, ?string $idea = null): array|string
     {
         $assignment = Database::one(
-            'SELECT a.id, a.lab_id, a.target_min, a.target_max, a.max_attempts, a.scoring, c.owner_id
+            'SELECT a.id, a.lab_id, a.metric, a.idea_key, a.target_min, a.target_max, a.max_attempts, a.scoring, c.owner_id
              FROM assignments a
              JOIN classes c ON c.id = a.class_id
              WHERE a.id = :id
@@ -645,11 +799,17 @@ final class ClassRepository
         $clean = $checked['params'];
         $serverSeed = self::issueSeed($assignmentId, $userId);
         if (in_array($lab, ['gas', 'sort', 'search'], true) && $seed !== $serverSeed) {
+            if ($classId !== null) {
+                self::markEvent($classId, $assignmentId, $userId, 'tamper', 'Hand-in refused. The seed did not match.');
+            }
             return 'tamper';
         }
-        $official = Formulas::mark($lab, $clean);
+        $official = Formulas::mark($lab, $clean, (string) ($assignment['metric'] ?? ''));
         if ($official !== null) {
             if ($clientResult !== null && is_finite($clientResult) && self::drifted($official, $clientResult)) {
+                if ($classId !== null) {
+                    self::markEvent($classId, $assignmentId, $userId, 'tamper', 'Hand-in refused. The number did not match the formula.');
+                }
                 return 'tamper';
             }
             $result = $official;
@@ -661,6 +821,7 @@ final class ClassRepository
         if ($prediction !== null && (!is_finite($prediction) || abs($prediction) > 10000000)) {
             return 'invalid';
         }
+        $prediction = self::gradedPrediction(self::sealedValue($assignmentId, $userId), $prediction);
         $existing = Database::one(
             'SELECT prediction, result_value, residual, verdict, notebook_json, attempt_count, revision_open
              FROM submissions WHERE assignment_id = :existing_assignment AND user_id = :existing_user LIMIT 1',
@@ -670,6 +831,9 @@ final class ClassRepository
         $maxAttempts = (int) ($assignment['max_attempts'] ?? 0);
         $revision = $existing !== null && (int) $existing['revision_open'] === 1;
         if (!self::attemptAllowed($used, $maxAttempts, $revision)) {
+            if ($classId !== null) {
+                self::markEvent($classId, $assignmentId, $userId, 'locked', 'Hand-in refused. The attempt limit was reached.');
+            }
             return 'locked';
         }
         $residual = $prediction === null ? null : round($result - $prediction, 6);
@@ -747,7 +911,12 @@ final class ClassRepository
                 'attempt_count' => $attempt,
             ]
         );
-        return ['verdict' => $verdict, 'result' => $result, 'residual' => $residual, 'attempt' => $attempt, 'max_attempts' => $maxAttempts, 'kept' => $keep];
+        if ($classId !== null) {
+            $keptNote = $keep ? 'kept' : 'the earlier residual still stands';
+            self::markEvent($classId, $assignmentId, $userId, 'handin', 'Hand-in ' . number_format($result, 6, '.', '') . ', ' . $keptNote . '.');
+            self::recordSitting($classId, $assignmentId, $userId, self::cleanIdea($idea), (string) ($assignment['idea_key'] ?? ''), $revision);
+        }
+        return ['verdict' => $verdict, 'result' => $result, 'residual' => $residual, 'attempt' => $attempt, 'max_attempts' => $maxAttempts, 'kept' => $keep, 'idea_grade' => self::gradeStoredIdea(self::cleanIdea($idea) ?? self::sealedIdea($assignmentId, $userId), (string) ($assignment['idea_key'] ?? ''))];
     }
 
     /**
@@ -826,6 +995,117 @@ final class ClassRepository
             ['class_id' => $classId, 'user_id' => $userId]
         );
         return $row !== null;
+    }
+
+    /**
+     * @return array{counts: array<string, int>, rows: list<array<string, mixed>>}
+     */
+    public static function events(int $ownerId, int $classId): array
+    {
+        $empty = ['counts' => [], 'rows' => []];
+        if (!self::owns($ownerId, $classId)) {
+            return $empty;
+        }
+        $counts = [];
+        foreach (Database::all('SELECT kind, COUNT(*) AS total FROM marking_events WHERE class_id = :class_id GROUP BY kind', ['class_id' => $classId]) as $row) {
+            $counts[(string) $row['kind']] = (int) $row['total'];
+        }
+        $rows = Database::all(
+            'SELECT e.kind, e.note, e.created_at, u.display_name
+             FROM marking_events e
+             JOIN users u ON u.id = e.user_id
+             WHERE e.class_id = :class_id
+             ORDER BY e.id DESC
+             LIMIT 40',
+            ['class_id' => $classId]
+        );
+        return ['counts' => $counts, 'rows' => $rows];
+    }
+
+    private static function metricAllowed(string $lab, string $metric): bool
+    {
+        $allowed = [
+            'projectile' => ['distance'],
+            'slope' => ['range', 'gap'],
+            'bounce' => ['next_height', 'second_height'],
+            'energy' => ['total', 'apex'],
+            'spring' => ['period', 'stored'],
+            'collision' => ['v2'],
+            'gas' => ['theory'],
+            'orbital' => ['radius'],
+            'sort' => ['comparisons'],
+            'search' => ['steps'],
+        ];
+        return in_array($metric, $allowed[$lab] ?? [], true);
+    }
+
+    private static function cleanIdea(?string $idea): ?string
+    {
+        if ($idea === null) {
+            return null;
+        }
+        $idea = strtolower(trim($idea));
+        if (preg_match('/^[a-z][a-z0-9_]{0,23}$/', $idea) !== 1) {
+            return null;
+        }
+        return $idea;
+    }
+
+    private static function sealedIdea(int $assignmentId, int $userId): ?string
+    {
+        $row = Database::one(
+            'SELECT idea FROM prediction_seals WHERE assignment_id = :idea_assignment AND user_id = :idea_user LIMIT 1',
+            ['idea_assignment' => $assignmentId, 'idea_user' => $userId]
+        );
+        if ($row === null || $row['idea'] === null || $row['idea'] === '') {
+            return null;
+        }
+        return (string) $row['idea'];
+    }
+
+    private static function gradeStoredIdea(?string $choice, string $key): ?string
+    {
+        if ($choice === null || $choice === '' || $key === '') {
+            return null;
+        }
+        return $choice === $key ? 'match' : 'miss';
+    }
+
+    private static function recordSitting(int $classId, int $assignmentId, int $userId, ?string $choice, string $key, bool $later): void
+    {
+        if ($choice === null || $key === '') {
+            return;
+        }
+        if ($later) {
+            self::markEvent($classId, $assignmentId, $userId, 'idea', self::ideaNote($choice === $key, true));
+            return;
+        }
+        if (self::sealedIdea($assignmentId, $userId) !== null) {
+            return;
+        }
+        Database::execute(
+            'UPDATE prediction_seals SET idea = :sitting_idea WHERE assignment_id = :sitting_assignment AND user_id = :sitting_user AND idea IS NULL',
+            ['sitting_idea' => $choice, 'sitting_assignment' => $assignmentId, 'sitting_user' => $userId]
+        );
+        self::markEvent($classId, $assignmentId, $userId, 'idea', self::ideaNote($choice === $key, false));
+    }
+
+    private static function markEvent(int $classId, int $assignmentId, int $userId, string $kind, string $note): void
+    {
+        if ($classId < 1 || $userId < 1 || !in_array($kind, ['seal', 'handin', 'tamper', 'locked', 'revision', 'idea'], true)) {
+            return;
+        }
+        $note = self::label($note, 1, 160) ?? $kind;
+        Database::insert(
+            'INSERT INTO marking_events (class_id, assignment_id, user_id, kind, note) VALUES (:class_id, :assignment_id, :user_id, :kind, :note)',
+            [
+                'class_id' => $classId,
+                'assignment_id' => $assignmentId > 0 ? $assignmentId : null,
+                'user_id' => $userId,
+                'kind' => $kind,
+                'note' => $note,
+            ]
+        );
     }
 
     private static function classIdForAssignment(int $assignmentId): ?int

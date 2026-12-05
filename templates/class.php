@@ -14,6 +14,7 @@ $format = static function (mixed $value): string {
     <p><a class="text-link" href="/department.php">Department view</a></p>
 </header>
 <div class="split">
+    <?php if (!empty($canMark)): ?>
     <form class="panel" method="post" action="/class.php">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="create">
@@ -24,6 +25,7 @@ $format = static function (mixed $value): string {
             <button class="btn btn-primary" type="submit">Create class</button>
         </div>
     </form>
+    <?php endif; ?>
     <form class="panel" method="post" action="/class.php">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="join">
@@ -36,7 +38,7 @@ $format = static function (mixed $value): string {
     </form>
 </div>
 <?php if ($owned === [] && $joined === []): ?>
-    <p class="empty">No class yet. Create one, then give the six-letter code to the room.</p>
+    <p class="empty"><?= !empty($canMark) ? 'No class yet. Create one, then give the six-letter code to the room.' : 'No class yet. Join with the six-letter code from your teacher.' ?></p>
 <?php endif; ?>
 <?php foreach ($owned as $class): ?>
     <section class="panel class-block" aria-labelledby="class-<?= e((string) $class['id']) ?>">
@@ -64,6 +66,55 @@ $format = static function (mixed $value): string {
             · <a href="/class.php?download=roster&amp;class=<?= e((string) $class['id']) ?>">Download roster</a>
             · <a href="/class.php?download=classroom&amp;class=<?= e((string) $class['id']) ?>">Classroom email file</a>
         </p>
+        <?php $record = is_array($class['events'] ?? null) ? $class['events'] : ['counts' => [], 'rows' => []]; ?>
+        <h3>Marking record</h3>
+        <p class="hint">This is the record of seals, ideas, hand-ins, and refusals. A matching idea scores the question that was asked. It shows a change in thinking only when the same student has a first sitting and a later one.</p>
+        <?php
+        $laterSittings = 0;
+        foreach ($record['rows'] as $event) {
+            if ((string) ($event['kind'] ?? '') === 'idea' && str_contains((string) ($event['note'] ?? ''), 'Later idea')) {
+                $laterSittings++;
+            }
+        }
+        ?>
+        <dl class="readouts">
+            <div><dt>Seals</dt><dd><?= e((string) ($record['counts']['seal'] ?? 0)) ?></dd></div>
+            <div><dt>Ideas</dt><dd><?= e((string) ($record['counts']['idea'] ?? 0)) ?></dd></div>
+            <div><dt>Hand-ins</dt><dd><?= e((string) ($record['counts']['handin'] ?? 0)) ?></dd></div>
+            <div><dt>Refused</dt><dd><?= e((string) (($record['counts']['tamper'] ?? 0) + ($record['counts']['locked'] ?? 0))) ?></dd></div>
+            <div><dt>Revisions</dt><dd><?= e((string) ($record['counts']['revision'] ?? 0)) ?></dd></div>
+            <div><dt>Later sittings</dt><dd><?= e((string) $laterSittings) ?></dd></div>
+        </dl>
+        <?php if ($laterSittings === 0): ?><p class="hint">No later sitting is in this record. A first idea is not yet a change in what anyone thought.</p><?php endif; ?>
+        <?php if (($record['rows'] ?? []) === []): ?>
+            <p class="empty">No marking event yet.</p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>When</th><th>Who</th><th>Event</th><th>Note</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($record['rows'] as $event): ?>
+                        <tr>
+                            <td><?= e((string) $event['created_at']) ?></td>
+                            <td><?= e((string) $event['display_name']) ?></td>
+                            <td><?= e((string) $event['kind']) ?></td>
+                            <td><?= e((string) $event['note']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+        <form method="post" action="/class.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="course">
+            <input type="hidden" name="class_id" value="<?= e((string) $class['id']) ?>">
+            <h3>Post the twelve-week standard</h3>
+            <p class="hint">Each week gets the band from the course, three attempts, and the best residual. The opening controls miss every band. Sorting and search stay off this list.</p>
+            <div class="btn-row">
+                <button class="btn btn-primary btn-small" type="submit">Post the twelve weeks</button>
+            </div>
+        </form>
         <form method="post" action="/class.php">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="assign">

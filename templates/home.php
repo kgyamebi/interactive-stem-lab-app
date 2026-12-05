@@ -73,13 +73,13 @@
 <section class="spectacle" aria-labelledby="course-title">
     <div class="instrument-copy">
         <h2 id="course-title">The mechanics course</h2>
-        <p>Twelve weeks on the six mechanics benches. Each week names the opening mark the formula already gives.</p>
+        <p>Twelve weeks on the six mechanics benches. Each week names a band the opening controls miss. The measured digits stay on the bench until a prediction is sealed.</p>
     </div>
     <ol class="course-list">
         <?php foreach ($syllabus as $week): ?>
             <li>
                 <a href="<?= e((string) $week['href']) ?>">
-                    <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span><?= e((string) $week['summary']) ?> <?= e(stem_opening((string) $week['lab'])) ?></span></span>
+                    <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span><?= e((string) $week['summary']) ?> Band: <?= e(\StemLab\Catalog::bandPhrase($week)) ?>.</span></span>
                     <span class="course-week">Open</span>
                 </a>
             </li>

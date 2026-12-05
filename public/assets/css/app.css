@@ -595,6 +595,7 @@ main { padding: 0.4rem 0 4.5rem; }
 .wonder-plain { margin: 0.55rem 0 0.35rem; font-size: 1.16rem; letter-spacing: -0.03em; line-height: 1.35; }
 .wonder-why { margin: 0; color: var(--muted); }
 .bench-mark { margin: 0.45rem 0 0; font-weight: 500; }
+#idea-options .is-chosen { border-color: var(--gold); }
 .bench-mark.is-pass { color: var(--mint); }
 .bench-mark.is-fail { color: var(--rose); }
 .bench-mark.is-watch, .bench-mark.is-wait { color: var(--muted); }
@@ -951,6 +952,15 @@ body.door-play #pin-readout,
 body.door-play #sensitivity,
 body.door-play .exact,
 body.door-play .missions li:nth-child(n+2) { display: none; }
+body.door-course.await-seal .readouts dd,
+body.door-course.await-seal #sensitivity {
+    color: transparent;
+    text-shadow: none;
+    user-select: none;
+}
+body.door-course.await-seal #trial-log {
+    display: none;
+}
 textarea { padding: 0.7rem 0.75rem; resize: vertical; }
 .outbox-state { margin: 0.35rem 0; color: var(--gold); }
 .room-stage { display: block; width: 100%; height: auto; margin: 0 0 1rem; background: #101014; border-radius: 12px; }

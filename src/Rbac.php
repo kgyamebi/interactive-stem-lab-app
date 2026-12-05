@@ -8,7 +8,8 @@ final class Rbac
 {
     public const MAP = [
         'student' => ['presets.write', 'runs.write', 'runs.read_own'],
-        'admin' => ['presets.write', 'runs.write', 'runs.read_own', 'runs.read_all', 'users.manage', 'metrics.read'],
+        'teacher' => ['presets.write', 'runs.write', 'runs.read_own', 'class.manage'],
+        'admin' => ['presets.write', 'runs.write', 'runs.read_own', 'runs.read_all', 'users.manage', 'metrics.read', 'class.manage'],
     ];
 
     public static function allows(?string $role, string $permission): bool

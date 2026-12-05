@@ -17,6 +17,15 @@
         if (document.body) {
             document.body.classList.toggle("door-play", door === "play");
             document.body.classList.toggle("door-course", door !== "play");
+            var sealed = false;
+            try {
+                var saved = JSON.parse(sessionStorage.getItem("stem_lab_seal") || "{}");
+                var row = saved[document.body.dataset.lab || ""];
+                sealed = !!(row && Number.isFinite(Number(row.prediction)));
+            } catch (error) {
+                sealed = false;
+            }
+            document.body.classList.toggle("await-seal", door === "course" && !!document.body.dataset.lab && !sealed);
         }
     }());
 

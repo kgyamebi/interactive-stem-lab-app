@@ -7,6 +7,7 @@ require __DIR__ . '/../src/bootstrap.php';
 use StemLab\Auth;
 use StemLab\Catalog;
 use StemLab\Csrf;
+use StemLab\Rbac;
 use StemLab\Repositories\ClassRepository;
 use StemLab\View;
 
@@ -15,10 +16,15 @@ if (!Auth::check()) {
 }
 
 $uid = (int) Auth::id();
+$canMark = Rbac::allows(Auth::role(), 'class.manage');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     Csrf::requireValid();
     $action = (string) ($_POST['action'] ?? '');
+    if (in_array($action, ['create', 'assign', 'pause', 'anonymize', 'revision', 'import', 'course'], true) && !$canMark) {
+        flash('Opening and marking a class is a teacher action.', 'error');
+        redirect('/class.php');
+    }
     if ($action === 'create') {
         $class = ClassRepository::create($uid, (string) ($_POST['name'] ?? ''));
         flash($class === null ? 'Use a class name between 2 and 80 characters.' : 'Class open. Share the code ' . (string) $class['join_code'] . '.', $class === null ? 'error' : 'ok');
@@ -61,11 +67,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }, $status === 'ok' ? 'ok' : 'error');
         }
     } elseif ($action === 'pause' || $action === 'anonymize') {
-        $status = ClassRepository::setFlag($uid, (int) ($_POST['class_id'] ?? 0), $action, (string) ($_POST['on'] ?? '') === '1');
+        $status = ClassRepository::setFlag($uid, (int) ($_POST['class_id'] ?? 0), $action === 'pause' ? 'paused' : 'anonymize', (string) ($_POST['on'] ?? '') === '1');
         flash($status === 'ok' ? ($action === 'pause' ? 'The pause switch is updated.' : 'The name switch is updated.') : 'That class is not open to this account.', $status === 'ok' ? 'ok' : 'error');
     } elseif ($action === 'revision') {
         $status = ClassRepository::grantRevision($uid, (int) ($_POST['class_id'] ?? 0), (int) ($_POST['student_id'] ?? 0), (int) ($_POST['assignment_id'] ?? 0));
         flash($status === 'ok' ? 'One more attempt is open for that student.' : 'That hand-in was not found.', $status === 'ok' ? 'ok' : 'error');
+    } elseif ($action === 'course') {
+        $result = ClassRepository::postCourse($uid, (int) ($_POST['class_id'] ?? 0));
+        if ($result === 'forbidden') {
+            flash('That class is not open to this account.', 'error');
+        } elseif (is_array($result) && (int) $result['posted'] === 0) {
+            flash('Those twelve weeks are already posted.', 'ok');
+        } elseif (is_array($result)) {
+            flash('Posted ' . (int) $result['posted'] . ' weeks. Each band is one the opening controls miss.', 'ok');
+        } else {
+            flash('The twelve weeks could not be posted.', 'error');
+        }
     } elseif ($action === 'import') {
         $classId = (int) ($_POST['class_id'] ?? 0);
         $file = $_FILES['roster'] ?? null;
@@ -94,6 +111,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $download = (string) ($_GET['download'] ?? '');
+if ($download !== '' && !$canMark) {
+    flash('The marking record belongs to the teacher.', 'error');
+    redirect('/class.php');
+}
 if ($download !== '') {
     $classId = (int) ($_GET['class'] ?? 0);
     $body = match ($download) {
@@ -135,6 +156,7 @@ foreach (ClassRepository::owned($uid) as $class) {
     $class['assignments'] = ClassRepository::assignments($classId);
     $class['submissions'] = ClassRepository::submissions($classId);
     $class['member_count'] = ClassRepository::memberCount($classId);
+    $class['events'] = ClassRepository::events($uid, $classId);
     $owned[] = $class;
 }
 
@@ -143,6 +165,7 @@ View::render('class', [
     'description' => 'Open a class, post a job, and collect one notebook from each student.',
     'robots' => 'noindex, nofollow',
     'owned' => $owned,
+    'canMark' => $canMark,
     'joined' => ClassRepository::joined($uid),
     'stations' => $stations,
     'scripts' => ['class.js'],

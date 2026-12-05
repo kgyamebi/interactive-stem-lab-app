@@ -144,8 +144,21 @@ final class Formulas
      *
      * @param array<string, mixed> $params
      */
-    public static function mark(string $lab, array $params): ?float
+    public static function mark(string $lab, array $params, ?string $metric = null): ?float
     {
+        $metric = $metric ?? '';
+        if ($lab === 'slope' && $metric === 'gap') {
+            return self::slope((float) $params['angle'], (float) $params['velocity'], (float) $params['incline'], (float) $params['gravity'])['gap'];
+        }
+        if ($lab === 'bounce' && $metric === 'second_height') {
+            return self::bounce((float) $params['height'], (float) $params['restitution'], (float) $params['gravity'])['second_height'];
+        }
+        if ($lab === 'energy' && $metric === 'apex') {
+            return self::energy((float) $params['mass'], (float) $params['speed'], (float) $params['height'], (float) $params['gravity'])['apex'];
+        }
+        if ($lab === 'spring' && $metric === 'stored') {
+            return self::spring((float) $params['mass'], (float) $params['stiffness'], (float) $params['amplitude'])['energy'];
+        }
         return match ($lab) {
             'projectile' => self::projectile((float) $params['angle'], (float) $params['velocity'], (float) $params['gravity'])['distance'],
             'slope' => self::slope((float) $params['angle'], (float) $params['velocity'], (float) $params['incline'], (float) $params['gravity'])['range'],
@@ -156,5 +169,108 @@ final class Formulas
             'gas' => round(165 * sqrt(((float) $params['temperature']) / 300), 6),
             default => null,
         };
+    }
+
+    /**
+     * Linear drag, b = 0.08 per second, stepped. This is the contrast with the vacuum closed form, not the mark.
+     */
+    public static function dragLanding(float $angleDeg, float $velocity, float $gravity, float $drag = 0.08): float
+    {
+        $radians = deg2rad($angleDeg);
+        $vx = $velocity * cos($radians);
+        $vy = $velocity * sin($radians);
+        $x = 0.0;
+        $y = 0.0;
+        $dt = 0.0005;
+        for ($steps = 0; $steps < 40000; $steps++) {
+            $vx += (-$drag * $vx) * $dt;
+            $vy += (-$gravity - $drag * $vy) * $dt;
+            $x += $vx * $dt;
+            $y += $vy * $dt;
+            if ($steps > 20 && $y <= 0.0) {
+                break;
+            }
+        }
+        return round(max(0.0, $x), 6);
+    }
+
+    /**
+     * A coarse Euler step of one circular orbit. The relative energy change belongs to the stepper.
+     */
+    public static function coarseOrbitDrift(): float
+    {
+        $gm = 14000.0;
+        $x = 200.0;
+        $y = 0.0;
+        $speed = sqrt($gm / 200.0);
+        $vx = 0.0;
+        $vy = $speed;
+        $dt = 0.2;
+        $energy = static function (float $px, float $py, float $sx, float $sy) use ($gm): float {
+            $radius = hypot($px, $py);
+            if ($radius < 1.0) {
+                return 0.0;
+            }
+            return 0.5 * ($sx * $sx + $sy * $sy) - $gm / $radius;
+        };
+        $start = $energy($x, $y, $vx, $vy);
+        if (abs($start) < 1e-9) {
+            return 0.0;
+        }
+        for ($step = 0; $step < 400; $step++) {
+            $radius = hypot($x, $y);
+            if ($radius < 1.0) {
+                break;
+            }
+            $scale = $gm / ($radius ** 3);
+            $vx += (-$scale * $x) * $dt;
+            $vy += (-$scale * $y) * $dt;
+            $x += $vx * $dt;
+            $y += $vy * $dt;
+        }
+        return ($energy($x, $y, $vx, $vy) - $start) / abs($start);
+    }
+
+    public static function insertionComparisons(array $values): int
+    {
+        $count = 0;
+        $n = count($values);
+        for ($i = 1; $i < $n; $i++) {
+            $key = $values[$i];
+            $j = $i - 1;
+            while ($j >= 0) {
+                $count++;
+                if ($values[$j] <= $key) {
+                    break;
+                }
+                $values[$j + 1] = $values[$j];
+                $j--;
+            }
+            $values[$j + 1] = $key;
+        }
+        return $count;
+    }
+
+    /**
+     * Binary search on a row that was never sorted. The target 2 is present and the search misses it.
+     */
+    public static function binaryMissesUnsorted(): bool
+    {
+        $row = [3, 1, 4, 2];
+        $goal = 2;
+        $lo = 0;
+        $hi = count($row) - 1;
+        while ($lo <= $hi) {
+            $mid = intdiv($lo + $hi, 2);
+            if ($row[$mid] === $goal) {
+                return false;
+            }
+            if ($row[$mid] < $goal) {
+                $lo = $mid + 1;
+            } else {
+                $hi = $mid - 1;
+            }
+        }
+        return in_array($goal, $row, true);
     }
 }

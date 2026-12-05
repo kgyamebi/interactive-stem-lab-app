@@ -40,7 +40,8 @@ if (!Auth::check()) {
 
 if ($method === 'GET') {
     $lab = (string) ($_GET['lab'] ?? '');
-    json_response(['assignment' => ClassRepository::assignmentForLab((int) Auth::id(), $lab)]);
+    $week = (int) ($_GET['week'] ?? 0);
+    json_response(['assignment' => ClassRepository::assignmentForLab((int) Auth::id(), $lab, $week)]);
 }
 
 if ($method !== 'POST') {
@@ -49,7 +50,27 @@ if ($method !== 'POST') {
 
 Csrf::requireValid();
 $body = request_body();
-if ((string) ($body['action'] ?? '') !== 'submit') {
+$action = (string) ($body['action'] ?? '');
+if ($action === 'seal') {
+    $assignmentId = (int) ($body['assignment_id'] ?? 0);
+    if (!isset($body['prediction']) || !is_numeric($body['prediction'])) {
+        json_error('invalid', 'The prediction needs to be a number.', 422);
+    }
+    $idea = isset($body['idea']) && is_string($body['idea']) ? $body['idea'] : null;
+    $sealed = ClassRepository::seal((int) Auth::id(), $assignmentId, (float) $body['prediction'], $idea);
+    if ($sealed === 'missing') {
+        json_error('missing', 'That assignment was not found.', 404);
+    }
+    if ($sealed === 'forbidden') {
+        json_error('forbidden', 'That class is not open to this account.', 403);
+    }
+    if ($sealed === 'invalid') {
+        json_error('invalid', 'That prediction could not be sealed.', 422);
+    }
+    json_response($sealed);
+}
+
+if ($action !== 'submit') {
     json_error('rejected', 'That request could not be processed.', 400);
 }
 
@@ -73,9 +94,10 @@ if (isset($body['client_result']) && $body['client_result'] !== null && $body['c
     $client = (float) $body['client_result'];
 }
 $params = is_array($body['params'] ?? null) ? $body['params'] : [];
+$idea = isset($body['idea']) && is_string($body['idea']) ? $body['idea'] : null;
 $user = Auth::user();
 $name = is_array($user) ? (string) ($user['display_name'] ?? 'Student') : 'Student';
-$result = ClassRepository::submit((int) Auth::id(), $name, $assignmentId, $prediction, $seed, $params, $client);
+$result = ClassRepository::submit((int) Auth::id(), $name, $assignmentId, $prediction, $seed, $params, $client, $idea);
 if ($result === 'missing') {
     json_error('missing', 'That assignment was not found.', 404);
 }

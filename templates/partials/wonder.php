@@ -55,6 +55,10 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
     </div>
     <p class="wonder-plain" id="plain"><?= e($wonder['idle']) ?></p>
     <p class="wonder-why"><?= e($wonder['why']) ?></p>
+    <?php $limits = \StemLab\Catalog::limits((string) $lab['id']); ?>
+    <?php if ($limits !== ''): ?><p class="hint" id="model-limit"><?= e($limits) ?></p><?php endif; ?>
+    <?php $breakPlain = \StemLab\Catalog::breakPlain((string) $lab['id']); ?>
+    <?php if ($breakPlain !== ''): ?><p class="hint" id="model-break" data-plain="<?= e($breakPlain) ?>"><?= e($breakPlain) ?></p><?php endif; ?>
     <p class="bench-mark is-wait" id="bench-mark">The check starts with the first reading.</p>
     <div class="class-bar" id="class-bar" hidden>
         <p id="class-task"></p>
@@ -66,13 +70,21 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
             <p class="wonder-kicker">Field notes</p>
             <span class="wonder-actions">
                 <button class="btn btn-ghost btn-small" type="button" id="pin-result">Pin</button>
-                <button class="btn btn-ghost btn-small" type="button" id="download-report">Record</button>
+                <button class="btn btn-ghost btn-small" type="button" id="download-report">Report</button>
             </span>
+        </div>
+        <div id="idea-box" hidden>
+            <p class="hint" id="idea-prompt"></p>
+            <div class="btn-row" id="idea-options"></div>
         </div>
         <label for="predict">Predict before you run</label>
         <input id="predict" type="number" step="any" inputmode="decimal">
+        <div class="btn-row">
+            <button class="btn btn-primary btn-small" type="button" id="seal-prediction">Seal prediction</button>
+        </div>
         <p class="hint" id="predict-hint"></p>
-        <p class="field-score" id="predict-score">The difference appears after the run.</p>
+        <p class="field-score" id="predict-score">Seal a prediction to open the mark.</p>
+        <p class="field-score" id="diagnosis"></p>
         <p class="field-pin" id="pin-readout">Nothing pinned yet. Finish a run, then pin it to measure the next one against it.</p>
         <p class="field-sense" id="sensitivity"></p>
         <div class="ledger" id="ledger">

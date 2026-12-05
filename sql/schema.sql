@@ -136,7 +136,8 @@ CREATE TABLE IF NOT EXISTS request_metrics (
 
 INSERT IGNORE INTO roles (id, slug, name, description) VALUES
   (1, 'student', 'Student', 'Run laboratories, save presets, and review personal history'),
-  (2, 'admin', 'Administrator', 'Manage members and inspect lab-wide activity');
+  (2, 'admin', 'Administrator', 'Manage members and inspect lab-wide activity'),
+  (3, 'teacher', 'Teacher', 'Open a class, post a job, and keep the marking record');
 
 INSERT IGNORE INTO permissions (code, description) VALUES
   ('presets.write', 'Create and delete own simulation presets'),
@@ -144,7 +145,8 @@ INSERT IGNORE INTO permissions (code, description) VALUES
   ('runs.read_own', 'Read own run history'),
   ('runs.read_all', 'Read every member run history'),
   ('users.manage', 'Activate, deactivate, and review member accounts'),
-  ('metrics.read', 'View latency and throughput summaries');
+  ('metrics.read', 'View latency and throughput summaries'),
+  ('class.manage', 'Open a class and keep its marking record');
 
 INSERT IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
@@ -157,7 +159,20 @@ INSERT IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
 FROM roles r
 JOIN permissions p
+WHERE r.slug = 'teacher'
+  AND p.code IN ('presets.write', 'runs.write', 'runs.read_own', 'class.manage');
+
+INSERT IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+JOIN permissions p
 WHERE r.slug = 'admin';
+
+UPDATE users AS learner
+INNER JOIN classes AS owned_class ON owned_class.owner_id = learner.id
+INNER JOIN roles AS teacher_role ON teacher_role.slug = 'teacher'
+INNER JOIN roles AS student_role ON student_role.id = learner.role_id AND student_role.slug = 'student'
+SET learner.role_id = teacher_role.id;
 
 CREATE TABLE IF NOT EXISTS classes (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -215,6 +230,30 @@ CREATE TABLE IF NOT EXISTS submissions (
   CONSTRAINT fk_submissions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS prediction_seals (
+  assignment_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  prediction DOUBLE NOT NULL,
+  sealed_at DATETIME NOT NULL,
+  PRIMARY KEY (assignment_id, user_id),
+  CONSTRAINT fk_seals_assignment FOREIGN KEY (assignment_id) REFERENCES assignments (id) ON DELETE CASCADE,
+  CONSTRAINT fk_seals_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS marking_events (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  class_id INT UNSIGNED NOT NULL,
+  assignment_id INT UNSIGNED NULL,
+  user_id INT UNSIGNED NOT NULL,
+  kind VARCHAR(16) NOT NULL,
+  note VARCHAR(160) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_events_class (class_id, id),
+  CONSTRAINT fk_events_class FOREIGN KEY (class_id) REFERENCES classes (id) ON DELETE CASCADE,
+  CONSTRAINT fk_events_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS assignment_seeds (
   assignment_id INT UNSIGNED NOT NULL,
   user_id INT UNSIGNED NOT NULL,
@@ -231,8 +270,31 @@ ALTER TABLE assignments ADD COLUMN max_attempts TINYINT UNSIGNED NOT NULL DEFAUL
 ALTER TABLE assignments ADD COLUMN scoring VARCHAR(8) NOT NULL DEFAULT 'latest';
 ALTER TABLE submissions ADD COLUMN attempt_count INT UNSIGNED NOT NULL DEFAULT 1;
 ALTER TABLE submissions ADD COLUMN revision_open TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE assignments ADD COLUMN week_no TINYINT UNSIGNED NULL;
+ALTER TABLE assignments ADD COLUMN idea_key VARCHAR(24) NULL;
+ALTER TABLE prediction_seals ADD COLUMN idea VARCHAR(24) NULL;
 
-ALTER TABLE presets DROP CHECK chk_presets_sim;
+ALTER TABLE presets DROP CONSTRAINT chk_presets_sim;
 ALTER TABLE presets ADD CONSTRAINT chk_presets_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search', 'slope', 'bounce', 'energy', 'spring', 'collision'));
-ALTER TABLE runs DROP CHECK chk_runs_sim;
+ALTER TABLE runs DROP CONSTRAINT chk_runs_sim;
 ALTER TABLE runs ADD CONSTRAINT chk_runs_sim CHECK (simulation IN ('projectile', 'orbital', 'gas', 'sort', 'search', 'slope', 'bounce', 'energy', 'spring', 'collision'));
+
+INSERT INTO marking_events (class_id, assignment_id, user_id, kind, note, created_at)
+SELECT prior.class_id, prior.assignment_id, prior.user_id, 'handin', prior.note, prior.created_at
+FROM (
+  SELECT a.class_id, s.assignment_id, s.user_id, CONCAT('Recorded hand-in ', ROUND(s.result_value, 6), '.') AS note, s.created_at
+  FROM submissions s
+  JOIN assignments a ON a.id = s.assignment_id
+  LEFT JOIN marking_events e ON e.assignment_id = s.assignment_id AND e.user_id = s.user_id AND e.kind = 'handin'
+  WHERE e.id IS NULL
+) AS prior;
+
+INSERT INTO marking_events (class_id, assignment_id, user_id, kind, note, created_at)
+SELECT prior.class_id, prior.assignment_id, prior.user_id, 'seal', prior.note, prior.sealed_at
+FROM (
+  SELECT a.class_id, p.assignment_id, p.user_id, CONCAT('Sealed ', ROUND(p.prediction, 6), '.') AS note, p.sealed_at
+  FROM prediction_seals p
+  JOIN assignments a ON a.id = p.assignment_id
+  LEFT JOIN marking_events e ON e.assignment_id = p.assignment_id AND e.user_id = p.user_id AND e.kind = 'seal'
+  WHERE e.id IS NULL
+) AS prior;

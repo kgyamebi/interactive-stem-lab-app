@@ -38,6 +38,9 @@ $kept = Validator::params('projectile', ['angle' => 45, 'velocity' => 20, 'gravi
 check('projectile.standard_g_kept', $kept['ok'] === true && abs($kept['params']['gravity'] - 9.80665) < 1e-8);
 
 check('rbac.student_cannot_manage', Rbac::allows('student', 'users.manage') === false);
+check('rbac.student_cannot_mark', Rbac::allows('student', 'class.manage') === false);
+check('rbac.teacher_can_mark', Rbac::allows('teacher', 'class.manage') === true && Rbac::allows('teacher', 'users.manage') === false);
+check('rbac.admin_can_mark', Rbac::allows('admin', 'class.manage') === true);
 check('rbac.student_can_log', Rbac::allows('student', 'runs.write') === true);
 check('rbac.admin_can_manage', Rbac::allows('admin', 'users.manage') === true);
 check('rbac.guest_denied', Rbac::allows(null, 'presets.write') === false);
@@ -62,9 +65,9 @@ check('redirect.blocks_protocol_relative', safe_path('//evil.example') === '/das
 $flatSlope = Formulas::slope(45, 20, 0, 9.80665);
 check('slope.flat_matches_projectile', abs($flatSlope['range'] - $standard['distance']) < 0.000001);
 check('slope.flat_copy', abs($flatSlope['flat'] - $flatSlope['range']) < 0.000001 && abs($flatSlope['gap']) < 0.000001);
-check('opening.projectile', str_contains(stem_opening('projectile'), '75.124432 m'));
-check('opening.slope', str_contains(stem_opening('slope'), '60.588867 m') && str_contains(stem_opening('slope'), '79.945751 m'));
-check('opening.collision', str_contains(stem_opening('collision'), '2.666667 m/s') && str_contains(stem_opening('collision'), '4.000000'));
+check('opening.projectile_hides_result', !str_contains(stem_opening('projectile'), '75.124432') && str_contains(stem_opening('projectile'), '55'));
+check('opening.slope_hides_result', !str_contains(stem_opening('slope'), '60.588867') && !str_contains(stem_opening('slope'), '79.945751') && str_contains(stem_opening('slope'), '15'));
+check('opening.collision_hides_result', !str_contains(stem_opening('collision'), '2.666667') && str_contains(stem_opening('collision'), 'restitution 1'));
 $bounce = Formulas::bounce(10, 0.5, 10);
 check('bounce.next_height', abs($bounce['next_height'] - 2.5) < 0.000001);
 check('bounce.fall_time', abs($bounce['fall_time'] - sqrt(2)) < 0.000001);
@@ -112,6 +115,9 @@ check('schema.has_core_tables', is_string($schema)
 
 $syllabus = \StemLab\Catalog::syllabus();
 check('syllabus.twelve', count($syllabus) === 12 && $syllabus[0]['lab'] === 'projectile' && $syllabus[11]['title'] === 'They stick');
+check('syllabus.aims', ($syllabus[1]['objective'] ?? '') !== '' && str_contains((string) $syllabus[4]['miss'], 'e²'));
+check('limits.projectile', str_contains(\StemLab\Catalog::limits('projectile'), 'No drag'));
+check('limits.bounce', str_contains(\StemLab\Catalog::limits('bounce'), 'e²'));
 check('catalog.home_stays_five', count(\StemLab\Catalog::all()) === 5);
 check('attempt.unlimited', \StemLab\Repositories\ClassRepository::attemptAllowed(9, 0, false));
 check('attempt.closed', \StemLab\Repositories\ClassRepository::attemptAllowed(1, 1, false) === false);
@@ -126,6 +132,69 @@ check('alias.stable', \StemLab\Repositories\ClassRepository::alias(4) === \StemL
 $path = \StemLab\Repositories\ClassRepository::pathFromNotebook('slope', '{"inputs":{"angle":45,"velocity":28,"gravity":9.80665,"incline":15}}');
 check('path.slope', is_array($path) && $path['kind'] === 'slope' && abs((float) $path['incline'] - 15) < 0.0001);
 check('redirect.allows_verify', safe_path('/verify.php') === '/verify.php');
+check('seal.keeps_first', \StemLab\Repositories\ClassRepository::gradedPrediction(80.0, 110.0) === 80.0);
+check('seal.drops_unsealed', \StemLab\Repositories\ClassRepository::gradedPrediction(null, 110.0) === null);
+$thrown = \StemLab\Simulations\Formulas::projectile(55, 28, 9.80665);
+$fasterThrow = \StemLab\Simulations\Formulas::projectile(55, 29, 9.80665);
+$diagnosis = \StemLab\Diagnosis::line($thrown['distance'], 100.0, 110.0, 'm', 'metres per second of speed', $fasterThrow['distance'] - $thrown['distance']);
+check('diagnosis.short', str_contains($diagnosis, 'Short by 24.875568 m'));
+check('diagnosis.inside', \StemLab\Diagnosis::line(105.0, 100.0, 110.0, 'm', 'metres per second of speed', 5.0) === 'Inside the band.');
+check('schema.has_seals', is_string($schema) && str_contains($schema, 'prediction_seals'));
+check('schema.has_teacher', is_string($schema) && str_contains($schema, "'teacher'") && str_contains($schema, 'marking_events'));
+check('schema.has_week_standard', is_string($schema) && str_contains($schema, 'week_no') && str_contains($schema, 'idea_key') && str_contains($schema, 'prediction_seals ADD COLUMN idea'));
+$classPage = file_get_contents(dirname(__DIR__) . '/public/class.php');
+check('pause.column', is_string($classPage) && str_contains($classPage, "=== 'pause' ? 'paused'"));
+$coursePage = file_get_contents(dirname(__DIR__) . '/templates/course.php');
+$homePage = file_get_contents(dirname(__DIR__) . '/templates/home.php');
+$publicCourse = \StemLab\Catalog::publicText();
+$leaks = ['75.124432', '60.588867', '79.945751', '5.120000', '3.276800', '51.613300', '1.404963', '2.666667'];
+$leaked = false;
+foreach ($leaks as $leak) {
+    if (str_contains($publicCourse, $leak) || str_contains((string) $coursePage, $leak) || str_contains((string) $homePage, $leak)) {
+        $leaked = true;
+    }
+}
+check('public.hides_opening_results', $leaked === false && is_string($coursePage) && !str_contains($coursePage, 'stem_opening') && is_string($homePage) && !str_contains($homePage, 'stem_opening'));
+$g = 9.80665;
+$openings = [
+    1 => \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance'],
+    2 => \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance'],
+    3 => \StemLab\Simulations\Formulas::slope(45, 28, 15, $g)['range'],
+    4 => \StemLab\Simulations\Formulas::slope(45, 28, 15, $g)['gap'],
+    5 => \StemLab\Simulations\Formulas::bounce(8, 0.8, $g)['next_height'],
+    6 => \StemLab\Simulations\Formulas::bounce(8, 0.8, $g)['second_height'],
+    7 => \StemLab\Simulations\Formulas::energy(1, 8, 2, $g)['total'],
+    8 => \StemLab\Simulations\Formulas::energy(1, 8, 2, $g)['apex'],
+    9 => \StemLab\Simulations\Formulas::spring(1, 20, 0.4)['period'],
+    10 => \StemLab\Simulations\Formulas::spring(1, 20, 0.4)['energy'],
+    11 => \StemLab\Simulations\Formulas::collision(1, 4, 2, 0, 1)['v2'],
+    12 => \StemLab\Simulations\Formulas::collision(1, 4, 2, 0, 1)['v2'],
+];
+$bandsHold = true;
+foreach ($syllabus as $week) {
+    $value = $openings[(int) $week['week']] ?? null;
+    if ($value === null || ($value >= (float) $week['band_min'] && $value <= (float) $week['band_max']) || (string) ($week['door'] ?? '') !== 'course') {
+        $bandsHold = false;
+    }
+}
+check('bands.opening_misses', $bandsHold);
+check('bands.reachable_throw', \StemLab\Simulations\Formulas::projectile(35, 32, $g)['distance'] >= 90 && \StemLab\Simulations\Formulas::projectile(35, 32, $g)['distance'] <= 100);
+check('bands.reachable_gap', \StemLab\Simulations\Formulas::slope(45, 28, 5, $g)['gap'] >= -8 && \StemLab\Simulations\Formulas::slope(45, 28, 5, $g)['gap'] <= -4);
+check('mark.gap', abs((float) \StemLab\Simulations\Formulas::mark('slope', ['angle' => 45, 'velocity' => 28, 'incline' => 15, 'gravity' => $g], 'gap') - \StemLab\Simulations\Formulas::slope(45, 28, 15, $g)['gap']) < 0.000001);
+check('mark.second_apex', abs((float) \StemLab\Simulations\Formulas::mark('bounce', ['height' => 8, 'restitution' => 0.5, 'gravity' => $g], 'second_height') - 0.5) < 0.000001);
+check('mark.stored', abs((float) \StemLab\Simulations\Formulas::mark('spring', ['mass' => 1, 'stiffness' => 20, 'amplitude' => 0.6], 'stored') - 3.6) < 0.000001);
+$vacuum = \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance'];
+check('break.drag_shorter', \StemLab\Simulations\Formulas::dragLanding(55, 28, $g) < $vacuum - 1);
+check('break.drag_splits', \StemLab\Simulations\Formulas::dragLanding(55, 28, $g) < \StemLab\Simulations\Formulas::dragLanding(35, 28, $g));
+check('break.vacuum_tie', \StemLab\Simulations\Formulas::projectile(35, 28, $g)['distance'] === \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance']);
+check('break.search_unsorted', \StemLab\Simulations\Formulas::binaryMissesUnsorted());
+check('break.sort_two_lists', \StemLab\Simulations\Formulas::insertionComparisons([1, 2, 3, 4, 5]) === 4 && \StemLab\Simulations\Formulas::insertionComparisons([5, 4, 3, 2, 1]) === 10);
+$drift = \StemLab\Simulations\Formulas::coarseOrbitDrift();
+check('break.orbit_stepper', is_finite($drift) && abs($drift) > 1e-6);
+check('idea.match', \StemLab\Catalog::gradeIdea(5, 'square') === 'match' && \StemLab\Catalog::gradeIdea(5, 'plain') === 'miss');
+check('idea.note', str_contains(\StemLab\Repositories\ClassRepository::ideaNote(true, false), 'first sitting') && str_contains(\StemLab\Repositories\ClassRepository::ideaNote(false, true), 'Later idea'));
+$client = file_get_contents(dirname(__DIR__) . '/public/assets/js/wonder.js');
+check('client.week_seal', is_string($client) && str_contains($client, 'function sealStoreKey') && str_contains($client, 'min: 90') && str_contains($client, 'min: -8') && str_contains($client, 'min: 0.4') && str_contains($client, 'door: "course", line: "Week 1') && str_contains($client, 'door: "course", line: "Week 6'));
 
 fwrite(STDOUT, "{$passed} passed, {$failed} failed\n");
 exit($failed > 0 ? 1 : 0);
