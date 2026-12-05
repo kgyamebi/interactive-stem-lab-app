@@ -396,9 +396,36 @@
         loadList();
     }
 
+    function consentChoice() {
+        try {
+            return localStorage.getItem("stem_lab_consent") || "";
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function rememberConsent(choice) {
+        try {
+            localStorage.setItem("stem_lab_consent", choice);
+        } catch (error) {
+            return;
+        }
+    }
+
+    function closeConsent() {
+        var banner = document.getElementById("consent");
+        if (banner) {
+            banner.remove();
+        }
+    }
+
     function bindConsent() {
         var form = document.getElementById("consent-form");
         if (!form) {
+            return;
+        }
+        if (consentChoice()) {
+            closeConsent();
             return;
         }
         form.addEventListener("submit", function (event) {
@@ -410,14 +437,41 @@
             if (event.submitter && event.submitter.name) {
                 data.set(event.submitter.name, event.submitter.value);
             }
+            var choice = String(data.get("choice") || "");
+            var action = form.getAttribute("action") || "";
             StemLab.api("/api/consent.php", { method: "POST", body: data }).then(function () {
-                var banner = document.getElementById("consent");
-                if (banner) {
-                    banner.remove();
-                }
+                rememberConsent(choice);
+                closeConsent();
                 StemLab.toast("Consent saved.");
-            }).catch(function () {
+            }).catch(function (error) {
+                var status = error && error.status;
+                if (status === 422) {
+                    StemLab.toast(error.message);
+                    return;
+                }
+                if (status === 404 || status === 405 || action.indexOf("consent.php") === -1) {
+                    rememberConsent(choice);
+                    closeConsent();
+                    StemLab.toast("Saved in this browser.");
+                    return;
+                }
                 form.submit();
+            });
+        });
+    }
+
+    function bindStaticPosts() {
+        document.querySelectorAll("form[method='post']").forEach(function (form) {
+            var action = form.getAttribute("action") || "";
+            if (action.indexOf(".html") === -1) {
+                return;
+            }
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                if (form.id === "consent-form") {
+                    return;
+                }
+                StemLab.toast("Accounts and class marks stay on the PHP laboratory. This copy runs in the browser.");
             });
         });
     }
@@ -433,6 +487,7 @@
             }
         });
         bindConsent();
+        bindStaticPosts();
         document.querySelectorAll("[data-open-preset]").forEach(function (link) {
             link.addEventListener("click", function () {
                 try {

@@ -165,6 +165,8 @@ foreach ($spoilers as $spoiler) {
 check('public.hides_miss', $spoiled === false && !str_contains(\StemLab\Catalog::assume('bounce'), 'e²') && str_contains(\StemLab\Catalog::limits('bounce'), 'e²'));
 $tour = file_get_contents(dirname(__DIR__) . '/public/assets/js/tutorial.js');
 check('tour.covers_course', is_string($tour) && str_contains($tour, 'Seal, then the mark opens') && str_contains($tour, 'Twelve weeks') && str_contains($tour, 'Post the twelve weeks') && str_contains($tour, 'slope'));
+$coreJs = file_get_contents(dirname(__DIR__) . '/public/assets/js/core.js');
+check('consent.stays_on_page', is_string($coreJs) && str_contains($coreJs, 'stem_lab_consent') && str_contains($coreJs, 'status === 404 || status === 405'));
 $g = 9.80665;
 $openings = [
     1 => \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance'],
