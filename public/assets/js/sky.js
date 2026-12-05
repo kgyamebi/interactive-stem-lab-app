@@ -11,13 +11,20 @@
     }
 
     var caption = document.getElementById("sky-caption");
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = window.StemLab && StemLab.reducedMotion ? StemLab.reducedMotion() : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var labels = [
         "A shell under gravity",
         "Bodies falling around a star",
         "Heat, made visible",
         "Order, one swap at a time"
     ];
+    function captionText(index) {
+        var fallback = labels[index] || labels[0];
+        if (window.StemLab && typeof StemLab.t === "function") {
+            return StemLab.t("sky" + index, fallback);
+        }
+        return fallback;
+    }
     var duration = 7.4;
     var fade = 0.7;
     var stars = [];
@@ -295,7 +302,7 @@
                 labelIndex = index;
                 var text = caption.querySelector("span:last-child");
                 if (text) {
-                    text.textContent = labels[index];
+                    text.textContent = captionText(index);
                 }
             }
             ctx.save();
@@ -317,7 +324,7 @@
                 labelIndex = 1;
                 var still = caption.querySelector("span:last-child");
                 if (still) {
-                    still.textContent = labels[1];
+                    still.textContent = captionText(1);
                 }
             }
         }
@@ -344,4 +351,13 @@
         }
     });
     window.requestAnimationFrame(frame);
+    document.addEventListener("stem-access", function () {
+        if (!caption) {
+            return;
+        }
+        var text = caption.querySelector("span:last-child");
+        if (text) {
+            text.textContent = captionText(labelIndex);
+        }
+    });
 }());

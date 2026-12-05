@@ -10,8 +10,8 @@ $signedIn = (bool) $user;
     <label for="preset-name">Preset name</label>
     <input id="preset-name" name="preset_name" type="text" maxlength="60" placeholder="Lab bench A" <?= $signedIn ? '' : 'disabled' ?>>
     <div class="btn-row">
-        <button class="btn btn-primary" type="button" id="save-preset" <?= $signedIn ? '' : 'disabled' ?>>Save preset</button>
-        <button class="btn btn-ghost" type="button" id="log-run" <?= $signedIn ? '' : 'disabled' ?>>Log run</button>
+        <button class="btn btn-primary" type="button" id="save-preset" data-i18n="savePreset" <?= $signedIn ? '' : 'disabled' ?>>Save preset</button>
+        <button class="btn btn-ghost" type="button" id="log-run" data-i18n="logRun" <?= $signedIn ? '' : 'disabled' ?>>Log run</button>
     </div>
     <ul id="preset-list" class="preset-list" aria-live="polite"></ul>
 </section>

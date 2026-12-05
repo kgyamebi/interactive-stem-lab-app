@@ -3,16 +3,16 @@
     <canvas id="sky" class="sky" aria-hidden="true"></canvas>
     <div class="home-aurora" aria-hidden="true"></div>
     <section class="hero-center">
-        <p class="eyebrow">Twelve weeks, five open laboratories</p>
-        <h1>The experiment<br><em>answers back.</em></h1>
-        <p class="lede">Change one thing and the model answers. In the course, the measured figures stay closed until you seal a prediction.</p>
+        <p class="eyebrow" data-i18n="heroEyebrow">Twelve weeks, five open laboratories</p>
+        <h1><span data-i18n="heroTitle">The experiment</span><br><em data-i18n="heroEm">answers back.</em></h1>
+        <p class="lede" data-i18n="heroLede">Change one thing and the model answers. In the course, the measured figures stay closed until you seal a prediction.</p>
         <p class="sky-live" id="sky-caption" aria-hidden="true"><span class="sky-dot"></span><span>A shell under gravity</span></p>
         <div class="btn-row">
-            <a class="btn btn-primary" href="/simulations/projectile.php">Start with motion</a>
+            <a class="btn btn-primary" href="/simulations/projectile.php" data-i18n="startMotion">Start with motion</a>
             <?php if ($user): ?>
-                <a class="btn btn-ghost" href="/dashboard.php">Open your bench</a>
+                <a class="btn btn-ghost" href="/dashboard.php" data-i18n="openBench">Open your bench</a>
             <?php else: ?>
-                <a class="btn btn-ghost" href="/register.php">Create a free account</a>
+                <a class="btn btn-ghost" href="/register.php" data-i18n="createFree">Create a free account</a>
             <?php endif; ?>
         </div>
     </section>
@@ -20,8 +20,8 @@
     <section class="launcher" aria-label="Find a laboratory">
         <div class="launcher-bar">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25"></circle><path d="M12.5 12.5 17 17"></path></svg>
-            <label class="sr-only" for="lab-filter">Find a laboratory</label>
-            <input id="lab-filter" type="search" placeholder="Find a laboratory" autocomplete="off" enterkeyhint="search">
+            <label class="sr-only" for="lab-filter" data-i18n="findLab">Find a laboratory</label>
+            <input id="lab-filter" type="search" placeholder="Find a laboratory" data-i18n="findLab" autocomplete="off" enterkeyhint="search">
             <kbd aria-hidden="true">/</kbd>
         </div>
         <ul class="launcher-list">
@@ -38,7 +38,7 @@
                 </li>
             <?php endforeach; ?>
         </ul>
-        <p id="lab-empty" class="empty launcher-empty" hidden>No laboratory matches that.</p>
+        <p id="lab-empty" class="empty launcher-empty" hidden data-i18n="labEmpty">No laboratory matches that.</p>
     </section>
 </div>
 
@@ -64,23 +64,44 @@
 </section>
 
 <section class="proof" aria-label="What the bench includes">
-    <div><strong>12</strong><span>Course weeks, each with a band</span></div>
-    <div><strong>60</strong><span>Frames a second on the canvas</span></div>
-    <div><strong>1</strong><span>Bench for presets and run history</span></div>
-    <div><strong>0</strong><span>Account required to try a lab</span></div>
+    <div><strong>12</strong><span data-i18n="proofWeeks">Course weeks, each with a band</span></div>
+    <div><strong>60</strong><span data-i18n="proofFrames">Frames a second on the canvas</span></div>
+    <div><strong>1</strong><span data-i18n="proofBench">Bench for presets and run history</span></div>
+    <div><strong>0</strong><span data-i18n="proofAccount">Account required to try a lab</span></div>
+</section>
+
+<section class="instrument" aria-labelledby="who-title">
+    <div class="instrument-copy">
+        <h2 id="who-title">Who the bench is for</h2>
+        <p>A class where the number has to be written down before the bench shows it. Moving a slider until the figure looks right never asks whether the model was understood.</p>
+    </div>
+    <div class="instrument-grid">
+        <article>
+            <h3>The student</h3>
+            <p>Seals a prediction, runs the bench, and hands that sealed number to the class. A number typed after the mark does not replace the seal.</p>
+        </article>
+        <article>
+            <h3>The teacher</h3>
+            <p>Posts the twelve weeks, reads best and latest, asks for a revision, and exports the marks. The mark uses the sealed prediction.</p>
+        </article>
+        <article>
+            <h3>The guest</h3>
+            <p>Runs any bench with no account. Presets, run history, and class marks stay closed until someone signs in.</p>
+        </article>
+    </div>
 </section>
 
 <section class="spectacle" aria-labelledby="course-title">
     <div class="instrument-copy">
-        <h2 id="course-title">The mechanics course</h2>
-        <p>Twelve weeks on the six mechanics benches. Each week names a band the opening controls miss. The measured digits stay on the bench until a prediction is sealed.</p>
+        <h2 id="course-title" data-i18n="courseTitle">The mechanics course</h2>
+        <p data-i18n="courseIntro">Twelve weeks on the six mechanics benches. Each week names a band the opening controls miss. The measured digits stay on the bench until a prediction is sealed.</p>
     </div>
     <ol class="course-list">
         <?php foreach ($syllabus as $week): ?>
             <li>
                 <a href="<?= e((string) $week['href']) ?>">
-                    <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span><?= e((string) $week['summary']) ?> Band: <?= e(\StemLab\Catalog::bandPhrase($week)) ?>.</span></span>
-                    <span class="course-week">Open</span>
+                    <span><strong>Week <?= e((string) $week['week']) ?> · <?= e((string) $week['title']) ?></strong><span lang="en"><?= e((string) $week['summary']) ?> Band: <?= e(\StemLab\Catalog::bandPhrase($week)) ?>.</span></span>
+                    <span class="course-week" data-i18n="courseOpen">Open</span>
                 </a>
             </li>
         <?php endforeach; ?>
@@ -89,42 +110,42 @@
 
 <section class="spectacle" aria-labelledby="spectacle-title">
     <div class="instrument-copy">
-        <h2 id="spectacle-title">Start with a spectacle</h2>
-        <p>No account, and no formulas, required. Each one opens a laboratory and plays a single moment. The precise numbers stay beside the picture.</p>
+        <h2 id="spectacle-title" data-i18n="spectacleTitle">Start with a spectacle</h2>
+        <p data-i18n="spectacleLede">No account, and no formulas, required. Each one opens a laboratory and plays a single moment. The precise numbers stay beside the picture.</p>
     </div>
     <div class="spectacle-grid">
         <a class="spectacle-card" href="/simulations/projectile.php?demo=1">
-            <span class="lesson-kicker">Motion</span>
-            <strong>One throw, two worlds</strong>
-            <span>Earth, then the same throw on the Moon</span>
+            <span class="lesson-kicker" data-i18n="specMotionK">Motion</span>
+            <strong data-i18n="specMotionT">One throw, two worlds</strong>
+            <span data-i18n="specMotionD">Earth, then the same throw on the Moon</span>
         </a>
         <a class="spectacle-card" href="/simulations/orbital.php?demo=1">
-            <span class="lesson-kicker">Orbits</span>
-            <strong>Five worlds</strong>
-            <span>Each one misses the star on purpose</span>
+            <span class="lesson-kicker" data-i18n="specOrbitK">Orbits</span>
+            <strong data-i18n="specOrbitT">Five worlds</strong>
+            <span data-i18n="specOrbitD">Each one misses the star on purpose</span>
         </a>
         <a class="spectacle-card" href="/simulations/gas.php?demo=1">
-            <span class="lesson-kicker">Gas</span>
-            <strong>Cold, then hot</strong>
-            <span>The same particles, suddenly faster</span>
+            <span class="lesson-kicker" data-i18n="specGasK">Gas</span>
+            <strong data-i18n="specGasT">Cold, then hot</strong>
+            <span data-i18n="specGasD">The same particles, suddenly faster</span>
         </a>
         <a class="spectacle-card" href="/simulations/sort.php?demo=1">
-            <span class="lesson-kicker">Sort</span>
-            <strong>Order appears</strong>
-            <span>Bars walk into place, the way a contact list does</span>
+            <span class="lesson-kicker" data-i18n="specSortK">Sort</span>
+            <strong data-i18n="specSortT">Order appears</strong>
+            <span data-i18n="specSortD">Bars walk into place, the way a contact list does</span>
         </a>
         <a class="spectacle-card" href="/simulations/search.php?demo=1">
-            <span class="lesson-kicker">Search</span>
-            <strong>Half the row, gone</strong>
-            <span>Find one value without reading every cell</span>
+            <span class="lesson-kicker" data-i18n="specSearchK">Search</span>
+            <strong data-i18n="specSearchT">Half the row, gone</strong>
+            <span data-i18n="specSearchD">Find one value without reading every cell</span>
         </a>
     </div>
 </section>
 
 <section class="seen" aria-labelledby="seen-title">
     <div class="instrument-copy">
-        <h2 id="seen-title">What this device has noticed</h2>
-        <p>Kept in this browser only. A Show me is enough to leave a mark.</p>
+        <h2 id="seen-title" data-i18n="seenTitle">What this device has noticed</h2>
+        <p data-i18n="seenLede">Kept in this browser only. A Show me is enough to leave a mark.</p>
     </div>
     <ul class="seen-log" id="seen-log">
         <li class="empty">Nothing yet. Open any laboratory and press Show me.</li>
@@ -133,28 +154,28 @@
 
 <section class="seen" aria-labelledby="mission-title">
     <div class="instrument-copy">
-        <h2 id="mission-title">Missions this browser has finished</h2>
+        <h2 id="mission-title" data-i18n="missionTitle">Missions this browser has finished</h2>
         <p id="mission-count">Each laboratory holds three. They stay on this device until you clear its storage.</p>
     </div>
 </section>
 
 <section class="instrument">
     <div class="instrument-copy">
-        <h2>A bench, not a slideshow.</h2>
-        <p>Each laboratory is a model you can disturb. The readout beside it is the same quantity the picture is drawing, so the picture and the number cannot drift apart.</p>
+        <h2 data-i18n="benchTitle">A bench, not a slideshow.</h2>
+        <p data-i18n="benchLede">Each laboratory is a model you can disturb. The readout beside it is the same quantity the picture is drawing, so the picture and the number cannot drift apart.</p>
     </div>
     <div class="instrument-grid">
         <article>
-            <h3>Change one variable</h3>
-            <p>Angle, star mass, temperature, or the algorithm. Everything else on the bench stays still so you can see what that one change did.</p>
+            <h3 data-i18n="changeTitle">Change one variable</h3>
+            <p data-i18n="changeBody">Angle, star mass, temperature, or the algorithm. Everything else on the bench stays still so you can see what that one change did.</p>
         </article>
         <article>
-            <h3>Watch the model</h3>
-            <p>A parabola, an orbit, a chamber of particles, or a row of bars. Color means a specific action: comparing, swapping, eliminating, or found.</p>
+            <h3 data-i18n="watchTitle">Watch the model</h3>
+            <p data-i18n="watchBody">A parabola, an orbit, a chamber of particles, or a row of bars. Color means a specific action: comparing, swapping, eliminating, or found.</p>
         </article>
         <article>
-            <h3>Keep the setup</h3>
-            <p>Sign in when you want the sliders back tomorrow. Guests can run every laboratory without an account.</p>
+            <h3 data-i18n="keepTitle">Keep the setup</h3>
+            <p data-i18n="keepBody">Sign in when you want the sliders back tomorrow. Guests can run every laboratory without an account.</p>
         </article>
     </div>
 </section>

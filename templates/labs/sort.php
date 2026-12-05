@@ -50,7 +50,7 @@
                 <input id="sample-seed" type="number" min="1" max="4294967295" step="1" value="1">
             </div>
             <div class="btn-row">
-                <button class="btn btn-ghost" type="button" id="shuffle">Shuffle</button>
+                <button class="btn btn-ghost" type="button" id="shuffle" data-i18n="shuffle">Shuffle</button>
             </div>
             <dl class="readouts">
                 <div><dt>Comparisons</dt><dd id="stat-compare">0</dd></div>
@@ -60,7 +60,7 @@
             <p class="hint">The seed redraws this exact row. A finished sort passes when the bars are in order and still the same values.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Pick an algorithm, size, and speed. Switching the algorithm keeps the same bars.</li>
                     <li>Space plays or pauses. Right arrow steps one comparison or swap.</li>

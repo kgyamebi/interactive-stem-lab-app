@@ -40,13 +40,13 @@
                 <input id="gravity" type="range" min="0.5" max="25" step="0.00001" value="9.80665">
             </div>
             <div class="chip-row" role="group" aria-label="Gravity presets">
-                <button type="button" class="chip" data-gravity="9.80665">Earth</button>
-                <button type="button" class="chip" data-gravity="1.62">Moon</button>
-                <button type="button" class="chip" data-gravity="3.71">Mars</button>
+                <button type="button" class="chip" data-gravity="9.80665" data-i18n="earth">Earth</button>
+                <button type="button" class="chip" data-gravity="1.62" data-i18n="moon">Moon</button>
+                <button type="button" class="chip" data-gravity="3.71" data-i18n="mars">Mars</button>
             </div>
             <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="launch">Launch</button>
-                <button class="btn btn-ghost" type="button" id="reset">Reset</button>
+                <button class="btn btn-primary" type="button" id="launch" data-i18n="launch">Launch</button>
+                <button class="btn btn-ghost" type="button" id="reset" data-i18n="reset">Reset</button>
             </div>
             <dl class="readouts">
                 <div><dt>Time in air</dt><dd id="stat-time">0.00 s</dd></div>
@@ -59,7 +59,7 @@
             <p class="formula">t = 2 (v sinθ − v cosθ tanα) / g, while the launch clears the slope. Range along the slope = (v cosθ · t) / cosα. When α is 0 this is the ordinary flat-ground range. Vacuum, straight slope, constant g.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Set the launch and the incline. A positive incline rises in front of the cannon.</li>
                     <li>Press Launch or Space. The shell follows the arc and meets the slope.</li>

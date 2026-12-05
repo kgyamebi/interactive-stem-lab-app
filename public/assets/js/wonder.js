@@ -654,7 +654,7 @@
         }
         if (button) {
             button.disabled = !!sealed;
-            button.textContent = sealed ? "Sealed" : "Seal prediction";
+            button.textContent = sealed ? StemLab.t("sealedWord", "Sealed") : StemLab.t("seal", "Seal prediction");
         }
         if (typeof paintLedger === "function") {
             paintLedger();
@@ -2571,7 +2571,8 @@
                 { label: "Energy", hint: "Kinetic and potential", run: function () { window.location.href = "/simulations/energy.php"; } },
                 { label: "Spring", hint: "One oscillation", run: function () { window.location.href = "/simulations/spring.php"; } },
                 { label: "Collision", hint: "Two masses on a line", run: function () { window.location.href = "/simulations/collision.php"; } },
-                { label: "Class", hint: "Join codes and hand-ins", run: function () { window.location.href = "/class.php"; } }
+                { label: "Class", hint: "Join codes and hand-ins", run: function () { window.location.href = "/class.php"; } },
+                { label: "Access", hint: "Language, text size, contrast, and motion", run: function () { var opener = document.getElementById("access-open"); if (opener) { opener.click(); } } }
             ];
             var show = document.getElementById("show-me");
             if (show) {
@@ -2726,5 +2727,10 @@
         }
     }
 
+    document.addEventListener("stem-access", function () {
+        if (document.getElementById("seal-prediction")) {
+            paintSeal();
+        }
+    });
     document.addEventListener("DOMContentLoaded", mountBench);
 }());

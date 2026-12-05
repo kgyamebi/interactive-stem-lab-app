@@ -4,7 +4,7 @@
     var KEY = "stem_lab_tour_v2";
     var SVG = "http://www.w3.org/2000/svg";
     var XHTML = "http://www.w3.org/1999/xhtml";
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = window.StemLab && StemLab.reducedMotion ? StemLab.reducedMotion() : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     var root = null;
     var svg = null;

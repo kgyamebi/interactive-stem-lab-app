@@ -1,10 +1,43 @@
 # Interactive STEM Lab
 
-Interactive STEM Lab is a PHP and MySQL teaching app. Guests can run ten browser simulations. A twelve-week course asks for a sealed prediction, then marks that prediction against a numeric band. Students save presets and run history. Teachers open a class, post the course, and export marks. Administrators manage members and review sampled latency.
+## The problem
+
+In a mechanics class, a student can slide the controls until the figure falls inside the answer band, then write that figure down. The prediction and the measurement are the same act, so the lab never shows whether the model was understood.
+
+Interactive STEM Lab splits those acts. The student writes the number first and seals it. The bench then reports the measurement. The teacher marks the sealed number, not a number typed after the result is visible.
+
+## Who it serves
+
+| Person | What they need |
+| --- | --- |
+| The student | A place to seal a prediction, run the bench, and hand that sealed number to a class. |
+| The teacher | The twelve weeks posted once, best and latest kept apart, a revision when a sitting should be redone, and a mark export. |
+| The guest | Any bench, with no account. Saving a preset or joining a class waits until sign-in. |
+
+Each course week also names a person outside the classroom who has to make that same kind of decision: a groundskeeper opening a sprinkler, a surveyor on a slope, a technician dropping a handset, a clockmaker choosing a mass, two students with carts. The sentence is on the course page and on the bench when the week is open. The data lives in `data/cases.php`. `data/sittings.php` holds one worked hand-in per week, recomputed by the tests from the formulas. Those rows are examples, not records from a real class.
 
 The app that stores accounts and marks is https://web-production-dd399133.up.railway.app. The benches, without accounts or marks, are https://kgyamebi.github.io/interactive-stem-lab/.
 
-Simulations are plain HTML, CSS, and modular JavaScript on Canvas. The server uses PDO prepared statements, PHP sessions stored in MySQL (or Redis), and role checks for student, teacher, and admin actions.
+## The workflow
+
+1. A guest opens a bench and runs it. Nothing is saved.
+2. A student seals an idea and a number. Until that seal, the measured digits stay closed.
+3. The student launches. The bench reports the measurement. The sealed number is the one that can be marked.
+4. The student joins a class with the teacher's code and hands the sitting in.
+5. The teacher posts the twelve weeks, compares best with latest, pauses or anonymizes the board, asks for a revision, and exports the marks.
+6. An administrator activates accounts and reads lab-wide runs. An administrator does not replace the teacher's mark.
+
+Ten benches are in the app. Five stay on the home page as open demos: projectile motion, orbits, the ideal gas, sorting, and search. The course uses projectile motion and five more: range on a slope, the bounce, energy, the spring, and a straight collision. Sorting and search are not course weeks.
+
+## The team
+
+Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Two collaborators have write access so they can review and test. Code review for every path stays with the lead (`.github/CODEOWNERS`).
+
+| Person | GitHub | Role |
+| --- | --- | --- |
+| Kofi Gyamebi | [kgyamebi](https://github.com/kgyamebi) | Lead. Product, course, and implementation. |
+| Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Collaborator. Reviews whether a class can follow a week. |
+| Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | Collaborator. Tests the benches and the hand-in. |
 
 ## Laboratories
 
@@ -130,3 +163,5 @@ Dumps older than 30 days are deleted by the shell script. Request metrics older 
 ## Accessibility
 
 Controls are native inputs and buttons with visible `:focus-visible` outlines. Canvas regions have text alternatives and an `aria-live` summary. Color is paired with labels (comparing, swapping, sorted, checking, eliminated, found). Continuous simulations start paused when the visitor asks for reduced motion.
+
+Access, in the header, stores a choice on this browser: English, French, or Spanish for the interface; text size; contrast; a more readable typeface; underlined links; larger targets; a visible number readout; and reduced or allowed canvas motion. Course sentences and marked numbers stay in English and metres, so a sealed check means the same thing in every language. Feet can be shown beside the metres without replacing them.

@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.StemLab && StemLab.reducedMotion ? StemLab.reducedMotion() : window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
     }
 

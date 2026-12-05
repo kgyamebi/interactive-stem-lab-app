@@ -208,6 +208,17 @@
     };
 
     StemLab.reducedMotion = function () {
+        try {
+            var saved = JSON.parse(window.localStorage.getItem("stem_lab_access") || "{}");
+            if (saved.motion === "reduce") {
+                return true;
+            }
+            if (saved.motion === "allow") {
+                return false;
+            }
+        } catch (error) {
+            return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        }
         return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     };
 

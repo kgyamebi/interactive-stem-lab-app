@@ -44,17 +44,24 @@ $wonderLines = [
 ];
 $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
 ?>
+<?php
+$caseWeek = isset($_GET['week']) ? (int) $_GET['week'] : 0;
+$case = $caseWeek > 0 ? \StemLab\Catalog::caseFor($caseWeek) : null;
+?>
 <section class="wonder" aria-label="In plain words">
+    <?php if (is_array($case) && $case['line'] !== '' && $case['lab'] === (string) ($lab['id'] ?? '')): ?>
+        <p class="hint case-line" lang="en"><?= e($case['line']) ?></p>
+    <?php endif; ?>
     <div class="wonder-bar">
-        <p class="wonder-kicker">In plain words</p>
+        <p class="wonder-kicker" data-i18n="plainWords">In plain words</p>
         <span class="wonder-actions">
-            <button class="btn btn-ghost btn-small" type="button" id="copy-link">Copy link</button>
-            <button class="btn btn-ghost btn-small" type="button" id="share-card">Card</button>
-            <button class="btn btn-primary btn-small" type="button" id="show-me">Show me</button>
+            <button class="btn btn-ghost btn-small" type="button" id="copy-link" data-i18n="copyLink">Copy link</button>
+            <button class="btn btn-ghost btn-small" type="button" id="share-card" data-i18n="card">Card</button>
+            <button class="btn btn-primary btn-small" type="button" id="show-me" data-i18n="showMe">Show me</button>
         </span>
     </div>
-    <p class="wonder-plain" id="plain"><?= e($wonder['idle']) ?></p>
-    <p class="wonder-why"><?= e($wonder['why']) ?></p>
+    <p class="wonder-plain" id="plain" lang="en"><?= e($wonder['idle']) ?></p>
+    <p class="wonder-why" lang="en"><?= e($wonder['why']) ?></p>
     <?php $limits = \StemLab\Catalog::limits((string) $lab['id']); ?>
     <?php $assume = \StemLab\Catalog::assume((string) $lab['id']); ?>
     <?php if ($limits !== '' || $assume !== ''): ?><p class="hint" id="model-limit" data-assume="<?= e($assume) ?>" data-full="<?= e($limits) ?>"><?= e($assume !== '' ? $assume : $limits) ?></p><?php endif; ?>
@@ -64,24 +71,24 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
     <div class="class-bar" id="class-bar" hidden>
         <p id="class-task"></p>
         <p class="outbox-state" id="outbox-state" hidden>Saved locally — syncing when online.</p>
-        <button class="btn btn-primary btn-small" type="button" id="hand-in" disabled>Hand in</button>
+        <button class="btn btn-primary btn-small" type="button" id="hand-in" disabled data-i18n="handIn">Hand in</button>
     </div>
     <div class="field" id="field">
         <div class="wonder-bar">
-            <p class="wonder-kicker">Field notes</p>
+            <p class="wonder-kicker" data-i18n="fieldNotes">Field notes</p>
             <span class="wonder-actions">
-                <button class="btn btn-ghost btn-small" type="button" id="pin-result">Pin</button>
-                <button class="btn btn-ghost btn-small" type="button" id="download-report">Report</button>
+                <button class="btn btn-ghost btn-small" type="button" id="pin-result" data-i18n="pin">Pin</button>
+                <button class="btn btn-ghost btn-small" type="button" id="download-report" data-i18n="report">Report</button>
             </span>
         </div>
         <div id="idea-box" hidden>
             <p class="hint" id="idea-prompt"></p>
             <div class="btn-row" id="idea-options"></div>
         </div>
-        <label for="predict">Predict before you run</label>
+        <label for="predict" data-i18n="predictLabel">Predict before you run</label>
         <input id="predict" type="number" step="any" inputmode="decimal">
         <div class="btn-row">
-            <button class="btn btn-primary btn-small" type="button" id="seal-prediction">Seal prediction</button>
+            <button class="btn btn-primary btn-small" type="button" id="seal-prediction" data-i18n="seal">Seal prediction</button>
         </div>
         <p class="hint" id="predict-hint"></p>
         <p class="field-score" id="predict-score">Seal a prediction to open the mark.</p>
@@ -98,8 +105,8 @@ $wonder = $wonderLines[$lab['id']] ?? ['why' => '', 'idle' => ''];
     </div>
     <div class="trials">
         <div class="wonder-bar">
-            <p class="wonder-kicker">Trials</p>
-            <button class="btn btn-ghost btn-small" type="button" id="copy-trials">Copy trials</button>
+            <p class="wonder-kicker" data-i18n="trials">Trials</p>
+            <button class="btn btn-ghost btn-small" type="button" id="copy-trials" data-i18n="copyTrials">Copy trials</button>
         </div>
         <ol class="trial-log" id="trial-log"></ol>
     </div>

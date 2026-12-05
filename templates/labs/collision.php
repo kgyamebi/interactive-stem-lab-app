@@ -42,8 +42,8 @@
                 <input id="restitution" type="range" min="0" max="1" step="0.01" value="1">
             </div>
             <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="launch">Collide</button>
-                <button class="btn btn-ghost" type="button" id="reset">Reset</button>
+                <button class="btn btn-primary" type="button" id="launch" data-i18n="collide">Collide</button>
+                <button class="btn btn-ghost" type="button" id="reset" data-i18n="reset">Reset</button>
             </div>
             <dl class="readouts">
                 <div><dt>First speed after</dt><dd id="stat-v1">0.00 m/s</dd></div>
@@ -55,7 +55,7 @@
             <p class="formula">v₁ = (m₁u₁ + m₂u₂ − m₂ e (u₁ − u₂)) / (m₁ + m₂). v₂ = (m₁u₁ + m₂u₂ + m₁ e (u₁ − u₂)) / (m₁ + m₂). Momentum m₁u₁ + m₂u₂ is the same before and after. One dimension, no friction.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Set both masses and the speeds they have before they meet. Rightward is positive.</li>
                     <li>Press Collide. Equal masses with e = 1 exchange their speeds.</li>

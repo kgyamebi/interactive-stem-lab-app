@@ -267,4 +267,43 @@ final class Catalog
     {
         return self::get($id) !== null;
     }
+
+    /**
+     * The person and the decision for one course week. Empty when the week is not on the syllabus.
+     *
+     * @return array{week: int, lab: string, who: string, line: string}
+     */
+    public static function caseFor(int $week): array
+    {
+        $cases = self::cases();
+        return $cases[$week] ?? ['week' => $week, 'lab' => '', 'who' => '', 'line' => ''];
+    }
+
+    /**
+     * @return array<int, array{week: int, lab: string, who: string, line: string}>
+     */
+    public static function cases(): array
+    {
+        static $cases = null;
+        if ($cases === null) {
+            $loaded = require STEM_ROOT . '/data/cases.php';
+            $cases = is_array($loaded) ? $loaded : [];
+        }
+        return $cases;
+    }
+
+    /**
+     * Worked hand-ins. Each row is a sealed number plus the controls used after it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function sittings(): array
+    {
+        static $rows = null;
+        if ($rows === null) {
+            $loaded = require STEM_ROOT . '/data/sittings.php';
+            $rows = is_array($loaded) ? array_values($loaded) : [];
+        }
+        return $rows;
+    }
 }

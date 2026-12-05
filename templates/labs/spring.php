@@ -34,8 +34,8 @@
                 <input id="amplitude" type="range" min="0.05" max="3" step="0.01" value="0.4">
             </div>
             <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="launch">Release</button>
-                <button class="btn btn-ghost" type="button" id="reset">Reset</button>
+                <button class="btn btn-primary" type="button" id="launch" data-i18n="release">Release</button>
+                <button class="btn btn-ghost" type="button" id="reset" data-i18n="reset">Reset</button>
             </div>
             <dl class="readouts">
                 <div><dt>Period</dt><dd id="stat-period">0.00 s</dd></div>
@@ -47,7 +47,7 @@
             <p class="formula">T = 2π √(m / k). Energy = ½ k A². Ideal spring, Hooke’s law, no friction.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Choose the mass, the stiffness, and how far you pull it.</li>
                     <li>Press Release. The bob passes the centre and returns.</li>

@@ -35,7 +35,7 @@
             </div>
             <div class="btn-row">
                 <button class="btn btn-primary" type="button" id="toggle-motion">Pause</button>
-                <button class="btn btn-ghost" type="button" id="reset-gas">Reshuffle</button>
+                <button class="btn btn-ghost" type="button" id="reset-gas" data-i18n="reshuffle">Reshuffle</button>
             </div>
             <dl class="readouts">
                 <div><dt>Mean speed</dt><dd id="stat-speed">—</dd></div>
@@ -49,7 +49,7 @@
             <p class="formula">Each velocity component is a seeded normal draw, so the same seed rebuilds the same sample. Speeds follow the 2D Maxwell–Boltzmann law. The theory mean is σ √(π/2) and scales with √T. The standard error is the sample scatter divided by √n. Wall impulse counts hits on the walls and is not a pressure in pascals. P/P₀ is the ideal-gas ratio T/300.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Drag temperature and watch the color and speed of the particles.</li>
                     <li>The corner bars show how those speeds are spread. Compare the mean with its standard error, and the wall impulse with T / 300.</li>

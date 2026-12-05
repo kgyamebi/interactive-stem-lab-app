@@ -23,12 +23,12 @@
                 <input id="star-mass" type="range" min="80" max="900" step="0.1" value="280">
             </div>
             <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="add-planet">Add planet</button>
+                <button class="btn btn-primary" type="button" id="add-planet" data-i18n="addPlanet">Add planet</button>
                 <button class="btn btn-ghost" type="button" id="toggle-motion">Pause</button>
             </div>
             <div class="btn-row">
-                <button class="btn btn-ghost" type="button" id="remove-planet">Remove selected</button>
-                <button class="btn btn-ghost" type="button" id="clear-planets">Clear</button>
+                <button class="btn btn-ghost" type="button" id="remove-planet" data-i18n="removeSelected">Remove selected</button>
+                <button class="btn btn-ghost" type="button" id="clear-planets" data-i18n="clear">Clear</button>
             </div>
             <dl class="readouts">
                 <div><dt>Planets</dt><dd id="stat-count">0</dd></div>
@@ -40,7 +40,7 @@
             <p class="formula">Point masses and an inverse-square force. Velocity Verlet advances at 1/600 s. Energy drift is the relative change in ½v² − GM/r since the orbit was set.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Add a planet with the button, the A key, or a click away from the star.</li>
                     <li>Drag a planet to a new distance and release. A green ring sets a circular orbit. A red ring snaps it back.</li>

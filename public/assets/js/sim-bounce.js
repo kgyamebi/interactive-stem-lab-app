@@ -3,7 +3,7 @@
 
     var canvas = null;
     var motion = null;
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduced = window.StemLab && StemLab.reducedMotion ? StemLab.reducedMotion() : (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     function num(id, fallback) {
         var el = document.getElementById(id);

@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!(window.StemLab && StemLab.reducedMotion ? StemLab.reducedMotion() : window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
         document.querySelectorAll(".proof strong").forEach(function (node) {
             var target = Number(node.textContent);
             if (!Number.isFinite(target) || target <= 0) {

@@ -167,6 +167,19 @@ $tour = file_get_contents(dirname(__DIR__) . '/public/assets/js/tutorial.js');
 check('tour.covers_course', is_string($tour) && str_contains($tour, 'Seal, then the mark opens') && str_contains($tour, 'Twelve weeks') && str_contains($tour, 'Post the twelve weeks') && str_contains($tour, 'slope'));
 $coreJs = file_get_contents(dirname(__DIR__) . '/public/assets/js/core.js');
 check('consent.stays_on_page', is_string($coreJs) && str_contains($coreJs, 'stem_lab_consent') && str_contains($coreJs, 'status === 404 || status === 405'));
+$accessJs = file_get_contents(dirname(__DIR__) . '/public/assets/js/access.js');
+$layout = file_get_contents(dirname(__DIR__) . '/templates/layout.php');
+$accessKeys = static function (string $src, string $lang): array {
+    if (!preg_match('/' . preg_quote($lang, '/') . ': \{([\s\S]*?)\n        \}/', $src, $match)) {
+        return [];
+    }
+    preg_match_all('/^\s{12}([A-Za-z0-9]+):/m', $match[1], $found);
+    return $found[1];
+};
+$frenchKeys = $accessKeys(is_string($accessJs) ? $accessJs : '', 'fr');
+$spanishKeys = $accessKeys(is_string($accessJs) ? $accessJs : '', 'es');
+check('access.panel', is_string($layout) && str_contains($layout, 'id="access-dialog"') && str_contains($layout, 'js/access.js') && is_string($accessJs) && str_contains($accessJs, 'stem_lab_access') && str_contains($coreJs, 'stem_lab_access'));
+check('access.languages', $frenchKeys !== [] && $frenchKeys === $spanishKeys && in_array('launch', $frenchKeys, true) && in_array('sealedWord', $frenchKeys, true));
 $g = 9.80665;
 $openings = [
     1 => \StemLab\Simulations\Formulas::projectile(55, 28, $g)['distance'],
@@ -207,6 +220,60 @@ check('idea.match', \StemLab\Catalog::gradeIdea(5, 'square') === 'match' && \Ste
 check('idea.note', str_contains(\StemLab\Repositories\ClassRepository::ideaNote(true, false), 'first sitting') && str_contains(\StemLab\Repositories\ClassRepository::ideaNote(false, true), 'Later idea'));
 $client = file_get_contents(dirname(__DIR__) . '/public/assets/js/wonder.js');
 check('client.week_seal', is_string($client) && str_contains($client, 'function sealStoreKey') && str_contains($client, 'min: 90') && str_contains($client, 'min: -8') && str_contains($client, 'min: 0.4') && str_contains($client, 'door: "course", line: "Week 1') && str_contains($client, 'door: "course", line: "Week 6'));
+$cases = \StemLab\Catalog::cases();
+$caseLines = '';
+$casePeople = true;
+$caseLabs = true;
+foreach (\StemLab\Catalog::syllabus() as $weekRow) {
+    $case = \StemLab\Catalog::caseFor((int) $weekRow['week']);
+    $caseLines .= ' ' . $case['line'];
+    if ($case['who'] === '' || $case['line'] === '') {
+        $casePeople = false;
+    }
+    if ($case['lab'] !== (string) $weekRow['lab']) {
+        $caseLabs = false;
+    }
+}
+$caseSpoiled = false;
+foreach ($spoilers as $spoiler) {
+    if (str_contains($caseLines, $spoiler)) {
+        $caseSpoiled = true;
+    }
+}
+check('cases.twelve_people', count($cases) === 12 && $casePeople && $caseLabs && str_contains($caseLines, 'groundskeeper') && str_contains($caseLines, 'clockmaker'));
+check('cases.hide_the_miss', $caseSpoiled === false);
+$sittings = \StemLab\Catalog::sittings();
+$sittingWeeks = [];
+$sittingsHold = count($sittings) === 12;
+foreach ($sittings as $sitting) {
+    $weekNo = (int) $sitting['week'];
+    $sittingWeeks[$weekNo] = true;
+    $weekRow = \StemLab\Catalog::syllabus()[$weekNo - 1];
+    $measured = \StemLab\Simulations\Formulas::mark((string) $sitting['lab'], $sitting['controls'], (string) $sitting['metric']);
+    $sealed = (float) $sitting['sealed'];
+    if (!is_float($measured) || $sitting['lab'] !== $weekRow['lab'] || $sitting['metric'] !== $weekRow['metric']) {
+        $sittingsHold = false;
+    }
+    if ($measured < (float) $weekRow['band_min'] || $measured > (float) $weekRow['band_max']) {
+        $sittingsHold = false;
+    }
+    if ($sealed < (float) $weekRow['band_min'] || $sealed > (float) $weekRow['band_max']) {
+        $sittingsHold = false;
+    }
+    if (\StemLab\Repositories\ClassRepository::gradedPrediction($sealed, $measured) !== $sealed) {
+        $sittingsHold = false;
+    }
+}
+check('sittings.twelve_inside_band', $sittingsHold && count($sittingWeeks) === 12);
+$readme = file_get_contents(dirname(__DIR__) . '/README.md');
+$homeSource = file_get_contents(dirname(__DIR__) . '/templates/home.php');
+check('readme.names_the_class', is_string($readme) && str_contains($readme, 'The student') && str_contains($readme, 'The teacher') && str_contains($readme, 'The guest') && str_contains($readme, 'writes the number first') && str_contains($readme, 'Kwadwo-Awuah') && str_contains($readme, 'fiadzoanthony84-cloud') && str_contains($readme, 'Kofi Gyamebi wrote'));
+check('page.who_is_served', is_string($homeSource) && str_contains($homeSource, 'Who the bench is for') && str_contains($homeSource, 'The student') && str_contains($homeSource, 'The teacher') && str_contains($homeSource, 'The guest'));
+$syllabus = \StemLab\Catalog::syllabus();
+ob_start();
+include dirname(__DIR__) . '/templates/course.php';
+$renderedCourse = ob_get_clean();
+check('page.course_shows_cases', is_string($renderedCourse) && str_contains($renderedCourse, 'groundskeeper') && str_contains($renderedCourse, 'clockmaker') && str_contains($renderedCourse, 'carts share') && !str_contains($renderedCourse, 'A common miss'));
 
 fwrite(STDOUT, "{$passed} passed, {$failed} failed\n");
 exit($failed > 0 ? 1 : 0);

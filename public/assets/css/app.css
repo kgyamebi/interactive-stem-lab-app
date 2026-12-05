@@ -102,7 +102,8 @@ h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); margin: 0 0 0.7rem; letter-spacing
 h3 { font-size: 1.05rem; margin: 0 0 0.4rem; letter-spacing: -0.015em; }
 p { margin: 0 0 0.8rem; }
 :focus { outline: none; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; scroll-margin-top: 5.5rem; }
+html { scroll-padding-top: 5rem; }
 
 .skip-link {
     position: absolute;
@@ -625,6 +626,7 @@ main { padding: 0.4rem 0 4.5rem; }
 .instrument-grid article:nth-child(2) { animation-delay: 0.1s; }
 .instrument-grid article:nth-child(3) { animation-delay: 0.2s; }
 .instrument-grid p { color: var(--muted); }
+.case-line { display: block; margin-top: 0.35rem; color: var(--muted); }
 
 .feature-row, .card-grid, .lab-grid, .split { display: grid; gap: 1rem; }
 .card-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1004,3 +1006,88 @@ textarea { padding: 0.7rem 0.75rem; resize: vertical; }
     }
     .lesson, .lesson:hover { transform: none; }
 }
+
+html.access-text-1 { font-size: 112.5%; }
+html.access-text-2 { font-size: 125%; }
+html.access-text-3 { font-size: 150%; }
+html.access-contrast {
+    --bg: #000000;
+    --bg-raise: #000000;
+    --text: #ffffff;
+    --muted: #f4f4f5;
+    --line: rgba(255, 255, 255, 0.72);
+    --focus: #ffe14a;
+    --card: #000000;
+}
+html.access-contrast body { background: #000000; }
+html.access-readable {
+    --font: Verdana, "Trebuchet MS", "Segoe UI", sans-serif;
+    --display: Verdana, "Trebuchet MS", "Segoe UI", sans-serif;
+}
+html.access-readable body { letter-spacing: 0.01em; line-height: 1.7; font-feature-settings: normal; }
+html.access-underline a:not(.btn) { text-decoration: underline; text-underline-offset: 0.18em; }
+html.access-targets .btn,
+html.access-targets .chip,
+html.access-targets .door-btn,
+html.access-targets .tour-replay,
+html.access-targets summary,
+html.access-targets .nav-labs a,
+html.access-targets .nav-menu a { min-height: 44px; min-width: 44px; }
+html.access-readout #live.sr-only,
+html.access-readout #access-customary {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0.8rem 0 0;
+    padding: 0.75rem 0.9rem;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-raise);
+}
+html.access-reduce *,
+html.access-reduce *::before,
+html.access-reduce *::after {
+    animation: none !important;
+    transition: none !important;
+}
+@media (prefers-contrast: more) {
+    :root {
+        --bg: #000000;
+        --text: #ffffff;
+        --muted: #f4f4f5;
+        --line: rgba(255, 255, 255, 0.72);
+        --focus: #ffe14a;
+    }
+}
+@media (forced-colors: active) {
+    :focus-visible { outline: 2px solid CanvasText; }
+    .btn, .chip, .door-btn { border: 1px solid ButtonText; }
+}
+.access-dialog {
+    width: min(440px, calc(100vw - 2rem));
+    max-height: min(640px, calc(100vh - 2rem));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #141416;
+    color: var(--text);
+}
+.access-dialog::backdrop { background: rgba(7, 7, 9, 0.72); }
+.access-card { display: grid; gap: 0.7rem; margin: 0; padding: 1rem 1rem 1.1rem; overflow: auto; max-height: min(640px, calc(100vh - 2rem)); }
+.access-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.access-head h2 { margin: 0; font-family: var(--font); font-size: 1.15rem; }
+.access-card label { display: grid; gap: 0.28rem; font-size: 0.92rem; }
+.access-card select {
+    min-height: 44px;
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: #0c0c0e;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 0.65rem;
+}
+.access-card .hint { margin: 0; }

@@ -34,8 +34,8 @@
                 <input id="gravity" type="range" min="0.5" max="25" step="0.00001" value="9.80665">
             </div>
             <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="launch">Drop</button>
-                <button class="btn btn-ghost" type="button" id="reset">Reset</button>
+                <button class="btn btn-primary" type="button" id="launch" data-i18n="drop">Drop</button>
+                <button class="btn btn-ghost" type="button" id="reset" data-i18n="reset">Reset</button>
             </div>
             <dl class="readouts">
                 <div><dt>Next height</dt><dd id="stat-next">0.00 m</dd></div>
@@ -47,7 +47,7 @@
             <p class="formula">Next height = e² h. Fall time = √(2h / g). No air resistance, and the floor does not move. e = 1 returns to the same height. e = 0 stays on the floor.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Choose a drop and how springy the floor is.</li>
                     <li>Press Drop. The dashed line is the next apex, e² times the drop.</li>

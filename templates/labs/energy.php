@@ -38,8 +38,8 @@
                 <input id="gravity" type="range" min="0.5" max="25" step="0.00001" value="9.80665">
             </div>
             <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="launch">Toss</button>
-                <button class="btn btn-ghost" type="button" id="reset">Reset</button>
+                <button class="btn btn-primary" type="button" id="launch" data-i18n="toss">Toss</button>
+                <button class="btn btn-ghost" type="button" id="reset" data-i18n="reset">Reset</button>
             </div>
             <dl class="readouts">
                 <div><dt>Kinetic</dt><dd id="stat-kinetic">0.00 J</dd></div>
@@ -54,7 +54,7 @@
             <p class="formula">KE = ½ m v². PE = m g h. Total = KE + PE. Apex = h + v² / (2g). At the apex the total equals m g times that height. No friction, and g is constant.</p>
             <?php require STEM_ROOT . '/templates/partials/presets.php'; ?>
             <details class="how">
-                <summary>How to use this lab</summary>
+                <summary data-i18n="howTo">How to use this lab</summary>
                 <ol>
                     <li>Set the mass, the upward speed, and the height it starts from.</li>
                     <li>Press Toss. The bars trade, and the total line stays put.</li>
