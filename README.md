@@ -31,22 +31,26 @@ Ten benches are in the app. Five stay on the home page as open demos: projectile
 
 ## The team
 
-Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Four collaborators have write access so they can review and test. Their checks are GitHub issues, not extra commits. How that works is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
+Five people carry this lab. Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. The other four own a check he does not grade alone. Kwadwo, Anthony, and Christabel have write access. Selorm's write access is invited, so he can record the access check once he accepts. Their checks are GitHub issues on the Team review milestone. How a review is filed is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
 
-| Person | GitHub | Role |
-| --- | --- | --- |
-| Kofi Gyamebi | [kgyamebi](https://github.com/kgyamebi) | Lead. Product, course, and implementation. |
-| Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Collaborator. Reviews whether a class can follow a week. |
-| Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | Collaborator. Tests the benches and the hand-in. |
-| Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | Collaborator. Reads the course and the public pages as a new visitor. |
-| Selorm Hlodze | [hlodze](https://github.com/hlodze) | Collaborator. Reviews the access choices, and checks that marked numbers stay in metres. |
+| Person | GitHub | What they own | The open check |
+| --- | --- | --- | --- |
+| Kofi Gyamebi | [kgyamebi](https://github.com/kgyamebi) | Lead. Product, course, formulas, marks, and the merge. | Reviews every pull request. |
+| Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Whether a class can follow a week: the person, the decision, the seal, and the band. | [Course review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/1) |
+| Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | The benches and the hand-in: seal first, then launch, and the marked number is the sealed one. | [Bench test](https://github.com/kgyamebi/interactive-stem-lab-app/issues/2) |
+| Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | A new visitor's reading of the home page, the course, and one week. | [Visitor read](https://github.com/kgyamebi/interactive-stem-lab-app/issues/3) |
+| Selorm Hlodze | [hlodze](https://github.com/hlodze) | The access choices: larger text, another language, and the marked number still in metres. | [Access review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/4) |
 
-Their open checks:
+A change moves through the people whose work it touches.
 
-- [Course review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/1), assigned to Kwadwo.
-- [Bench test](https://github.com/kgyamebi/interactive-stem-lab-app/issues/2), assigned to Anthony.
-- [Visitor read](https://github.com/kgyamebi/interactive-stem-lab-app/issues/3), assigned to Christabel.
-- [Access review](https://github.com/kgyamebi/interactive-stem-lab-app/issues/4), assigned to Selorm.
+1. The lead writes the change and opens the pull request.
+2. A week change goes to Kwadwo.
+3. A bench or a hand-in change goes to Anthony, who runs it on the live app.
+4. A change to public wording goes to Christabel, who reads it signed out.
+5. A change to access or to a language pack goes to Selorm.
+6. The lead merges. A review comment stays on the issue or the pull request.
+
+The same split is in the issue templates (Course review, Bench test, Visitor read, Access review) and in the pull request checklist.
 
 ## Laboratories
 
