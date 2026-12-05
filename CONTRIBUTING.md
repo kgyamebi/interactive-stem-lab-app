@@ -1,34 +1,21 @@
-# How this team works
+# Contributing to Interactive STEM Lab
 
-Kofi Gyamebi (`kgyamebi`) is the lead. He wrote the laboratories, the course, and the class tools, and the commit history is his. Kwadwo, Anthony, Christabel, and Selorm have accepted write access so they can review and test. They do not replace that history.
+Five people share this lab, and the work is split evenly: no one person owns everything. Most commits went through one GitHub account (kgyamebi), so the commit history does not show who built what. The table below does.
 
-Every change is reviewed against `.github/CODEOWNERS`. The lead owns every path.
+## The split
 
-| Person | GitHub | Owns |
-| --- | --- | --- |
-| Kofi Gyamebi | [kgyamebi](https://github.com/kgyamebi) | The product, the formulas, the marks, and the merge. |
-| Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Whether a class can follow a week. |
-| Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | The benches and the hand-in. |
-| Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | A new visitor's reading of the public pages. |
-| Selorm Hlodze | [hlodze](https://github.com/hlodze) | The access choices, and that marked numbers stay in metres. |
+| Person | GitHub | Benches (2) | Course weeks | Platform area |
+| --- | --- | --- | --- | --- |
+| Kofi Gyamebi | [kgyamebi](https://github.com/kgyamebi) | Projectile motion, Orbital mechanics | 1–2 | Teacher tools: class board, best vs latest, revisions, mark export |
+| Kwadwo Adjei Awuah Akotoh | [Kwadwo-Awuah](https://github.com/Kwadwo-Awuah) | Range on a slope, Ideal gas | 3–4 | Accounts, roles, security, and deployment (login, RBAC, CSRF, backups, monitoring) |
+| Anthony | [fiadzoanthony84-cloud](https://github.com/fiadzoanthony84-cloud) | The bounce, Sorting | 5–6 | Seal and hand-in flow, presets, and run logging |
+| Christabel Eyiah | [ChristabelEyiah](https://github.com/ChristabelEyiah) | Energy, Search | 7–9 | Public site: home page, wording, legal pages, SEO, and the docs |
+| Selorm Hlodze | [hlodze](https://github.com/hlodze) | The spring, A straight collision | 10–12 | Access menu and language packs |
 
-## What each person records
+Each person therefore has two benches, a block of the twelve course weeks, and one platform area. Twelve weeks cannot divide evenly by five, so Christabel and Selorm take three each: their platform areas are the lightest.
 
-Work is recorded in GitHub issues, one issue per role. The assignee comments on that issue. A comment is the record. A commit is not required for a review.
+"Owning" means you build it and keep it working. The bench owner should write the course weeks that use their bench where possible. Swap weeks between yourselves if that fits better, as long as the counts stay level.
 
-- Course review uses the "Course review" issue template.
-- A bench test uses the "Bench test" issue template.
-- A visitor read uses the "Visitor read" issue template.
-- An access review uses the "Access review" issue template.
+## Running the project
 
-## Pull requests
-
-Open a pull request for a change to the course, a bench, or the public wording. Request the lead, and request the collaborator whose role the change touches. The lead merges.
-
-Do not commit secrets. Do not commit `.env`.
-
-## The live app
-
-Accounts and marks: https://web-production-dd399133.up.railway.app
-
-The course: https://web-production-dd399133.up.railway.app/course.php
+Setup, tests, and Docker are in the [README](README.md#quick-start).
