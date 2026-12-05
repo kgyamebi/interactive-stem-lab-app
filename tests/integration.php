@@ -17,6 +17,7 @@ if ($existing !== null) {
     Database::execute('DELETE FROM users WHERE id = :id', ['id' => (int) $existing['id']]);
 }
 
+
 $id = UserRepository::create($email, 'studentci', 'CI Student', 'StudentPass1', 'student');
 $user = UserRepository::findById($id);
 if ($user === null || $user['role_slug'] !== 'student') {
