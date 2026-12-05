@@ -168,12 +168,6 @@ FROM roles r
 JOIN permissions p
 WHERE r.slug = 'admin';
 
-UPDATE users AS learner
-INNER JOIN classes AS owned_class ON owned_class.owner_id = learner.id
-INNER JOIN roles AS teacher_role ON teacher_role.slug = 'teacher'
-INNER JOIN roles AS student_role ON student_role.id = learner.role_id AND student_role.slug = 'student'
-SET learner.role_id = teacher_role.id;
-
 CREATE TABLE IF NOT EXISTS classes (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   owner_id INT UNSIGNED NOT NULL,
@@ -185,6 +179,12 @@ CREATE TABLE IF NOT EXISTS classes (
   KEY idx_classes_owner (owner_id, created_at),
   CONSTRAINT fk_classes_owner FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+UPDATE users AS learner
+INNER JOIN classes AS owned_class ON owned_class.owner_id = learner.id
+INNER JOIN roles AS teacher_role ON teacher_role.slug = 'teacher'
+INNER JOIN roles AS student_role ON student_role.id = learner.role_id AND student_role.slug = 'student'
+SET learner.role_id = teacher_role.id;
 
 CREATE TABLE IF NOT EXISTS class_members (
   class_id INT UNSIGNED NOT NULL,

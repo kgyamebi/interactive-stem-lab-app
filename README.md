@@ -1,8 +1,10 @@
 # Interactive STEM Lab
 
-Interactive STEM Lab is a PHP and MySQL teaching app with five browser simulations: projectile motion, orbital mechanics, the ideal gas law, sorting, and search. Guests can run every lab. Students save presets and run history. Administrators manage members and review sampled latency.
+Interactive STEM Lab is a PHP and MySQL teaching app. Guests can run ten browser simulations. A twelve-week course asks for a sealed prediction, then marks that prediction against a numeric band. Students save presets and run history. Teachers open a class, post the course, and export marks. Administrators manage members and review sampled latency.
 
-Simulations are plain HTML, CSS, and modular JavaScript on Canvas. The server uses PDO prepared statements, PHP sessions stored in MySQL (or Redis), and role checks for student and admin actions.
+The app that stores accounts and marks is https://web-production-dd399133.up.railway.app. The benches, without accounts or marks, are https://kgyamebi.github.io/interactive-stem-lab/.
+
+Simulations are plain HTML, CSS, and modular JavaScript on Canvas. The server uses PDO prepared statements, PHP sessions stored in MySQL (or Redis), and role checks for student, teacher, and admin actions.
 
 ## Laboratories
 
@@ -13,6 +15,13 @@ Simulations are plain HTML, CSS, and modular JavaScript on Canvas. The server us
 | Ideal gas | Temperature, molecule count | Hundreds of particles; hotter gas hits the walls harder |
 | Sorting | Bubble, insertion, or quick sort, size, speed | Bars compare, swap, and settle into place |
 | Search | Linear or binary search, target, size, speed | Cells are checked, eliminated, or marked found |
+| Range on a slope | Angle, speed, incline | Landing measured along the slope, and the gap against flat ground |
+| The bounce | Drop, restitution | The next apex, then the second apex |
+| Energy | Mass, speed, height | Total energy, and the frictionless apex |
+| The spring | Mass, stiffness, amplitude | Period, and the energy stored in the pull |
+| A straight collision | Two masses, two speeds, restitution | The second speed, including the shared speed when the masses stick |
+
+Sorting and search stay open demos, as do orbital mechanics and the ideal gas. The twelve course weeks use projectile motion, range on a slope, the bounce, energy, the spring, and a straight collision. Each week shows its aim, its band, and the assumption in force before a prediction is sealed.
 
 ## Requirements
 
@@ -80,14 +89,15 @@ The default image does not compile the Redis PHP extension. Session rows stay in
 
 Sampled request latency lands in `request_metrics` (`METRICS_SAMPLE_RATE`, default 0.2 outside the example file). The admin page shows average, p95, and p99 for the latest samples. Queries slower than `DB_SLOW_MS` are written as `db.slow_query` log lines. Logs are JSON lines in `storage/logs/app.log` with timestamp, level, message, request id, user, and role. Passwords, tokens, and secrets are redacted.
 
-Update `public/.well-known/security.txt` and `SECURITY_CONTACT` before you go live.
+`public/.well-known/security.txt` publishes the security contact for this installation. Set `SECURITY_CONTACT` to the same address.
 
 ## Accounts and access
 
 | Role | Can do |
 | --- | --- |
-| Guest | Run all five simulations. Cannot save presets or log runs. |
-| Student | Save and delete own presets, log runs, read own history, edit profile. |
+| Guest | Run all ten simulations. Cannot save presets, log runs, or join a class. |
+| Student | Save and delete own presets, log runs, read own history, edit profile, join a class, and seal a marked check. |
+| Teacher | Open a class, share its join code, post the twelve-week course, pause or anonymize the class, and export marks. |
 | Admin | Everything a student can do, plus activate or deactivate members and read lab-wide runs and latency. |
 
 Passwords use `password_hash()` / `password_verify()`. Login is throttled (8 failures per email, 30 per IP, in 15 minutes). State-changing forms require a session CSRF token. Queries go through PDO prepared statements. Pages send a Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options`, Referrer-Policy, and HSTS when the request is HTTPS.
