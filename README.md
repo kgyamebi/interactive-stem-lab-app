@@ -31,7 +31,7 @@ Ten benches are in the app. Five stay on the home page as open demos: projectile
 
 ## The team
 
-Five people carry this lab. Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. The other four own a check he does not grade alone. Kwadwo, Anthony, and Christabel have write access. Selorm's write access is invited, so he can record the access check once he accepts. Their checks are GitHub issues on the Team review milestone. How a review is filed is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
+Five people carry this lab. Kofi Gyamebi wrote the laboratories, the twelve-week course, the class tools, and this repository. The commit history is his because the code is his. Kwadwo, Anthony, Christabel, and Selorm have all accepted write access. Each of them owns a check the lead does not grade alone. Kwadwo also has commits on `main`. Their checks are GitHub issues on the Team review milestone. How a review is filed is in [CONTRIBUTING.md](CONTRIBUTING.md). Code review for every path stays with the lead (`.github/CODEOWNERS`).
 
 | Person | GitHub | What they own | The open check |
 | --- | --- | --- | --- |

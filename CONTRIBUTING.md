@@ -1,6 +1,6 @@
 # How this team works
 
-Kofi Gyamebi (`kgyamebi`) is the lead. He wrote the laboratories, the course, and the class tools, and the commit history is his. Collaborators have write access so they can review and test. They do not replace that history.
+Kofi Gyamebi (`kgyamebi`) is the lead. He wrote the laboratories, the course, and the class tools, and the commit history is his. Kwadwo, Anthony, Christabel, and Selorm have accepted write access so they can review and test. They do not replace that history.
 
 Every change is reviewed against `.github/CODEOWNERS`. The lead owns every path.
 
